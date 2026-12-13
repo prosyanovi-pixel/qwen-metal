@@ -10,7 +10,7 @@
 Затем в titan-crm: provider=custom, baseUrl=http://127.0.0.1:8787/v1,
 apiKey любой непустой, model=qwen3b-int8.
 """
-import os, sys, json, time, argparse, threading, contextlib
+import os, sys, json, time, argparse, threading, contextlib, secrets
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
@@ -50,6 +50,11 @@ UI_HTML = r'''<!doctype html>
   .assistant .bubble{background:var(--bubble);border:1px solid var(--border);}
   footer{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--border);background:var(--panel);}
   #input{flex:1;resize:none;height:46px;}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;max-width:560px;width:100%;}
+  .card h3{margin:0 0 8px;}
+  .row{display:flex;gap:8px;margin-top:10px;}
+  .muted{color:var(--muted);font-size:13px;}
 </style></head>
 <body>
 <header>
@@ -60,6 +65,7 @@ UI_HTML = r'''<!doctype html>
   <button id="attach">Файл</button>
   <input id="file" type="file" multiple style="display:none">
   <button id="clear">Очистить</button>
+  <button id="settingsbtn">Настройки</button>
   <span id="status"></span>
 </header>
 <div id="filesbar"></div>
@@ -68,6 +74,20 @@ UI_HTML = r'''<!doctype html>
   <textarea id="input" placeholder="Вопрос… (Enter — отправить, Shift+Enter — перенос)"></textarea>
   <button id="send">Отправить</button>
 </footer>
+<div id="settings" class="modal">
+  <div class="card">
+    <h3>Настройки</h3>
+    <p class="muted">Ключ нужен внешним клиентам (например, titan-crm). В браузере ключ не требуется.</p>
+    <div class="row"><input id="apikey" readonly style="flex:1" placeholder="(API открыт — без ключа)"></div>
+    <div class="row">
+      <button id="genkey">Сгенерировать</button>
+      <button id="copykey">Скопировать</button>
+      <button id="clearkey">Отключить</button>
+      <button id="closesettings">Закрыть</button>
+    </div>
+    <div id="setstatus" class="muted" style="margin-top:8px"></div>
+  </div>
+</div>
 <script>
 (function(){
   var messages=[], pending=[];
@@ -176,6 +196,31 @@ UI_HTML = r'''<!doctype html>
     fetch('/health').then(function(r){ return r.json(); }).then(function(h){
       if(h.auth){ $('token').placeholder='API‑ключ (необязательно в браузере)'; }
     }).catch(function(){});
+    function setSettingsMsg(t){ $('setstatus').textContent=t; }
+    $('settingsbtn').onclick=function(){
+      fetch('/api/settings').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+        .then(function(j){ $('apikey').value=j.api_key||''; setSettingsMsg(j.auth?'Ключ активен':'Ключ не задан — внешний API открыт'); $('settings').style.display='flex'; })
+        .catch(function(e){ alert('Настройки: '+e.message); });
+    };
+    $('closesettings').onclick=function(){ $('settings').style.display='none'; };
+    $('genkey').onclick=function(){
+      fetch('/api/settings/key',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'generate'})})
+        .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
+        .then(function(x){ if(!x.ok) throw new Error((x.j.error&&x.j.error.message)||'error'); $('apikey').value=x.j.api_key||''; setSettingsMsg('Новый ключ сгенерирован — укажите его в CRM/внешнем клиенте'); })
+        .catch(function(e){ setSettingsMsg('Ошибка: '+e.message); });
+    };
+    $('copykey').onclick=function(){
+      var v=$('apikey').value; if(!v){ setSettingsMsg('Ключа нет'); return; }
+      function done(){ setSettingsMsg('Скопировано'); }
+      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(v).then(done).catch(function(){ $('apikey').select(); document.execCommand('copy'); done(); }); }
+      else { $('apikey').select(); document.execCommand('copy'); done(); }
+    };
+    $('clearkey').onclick=function(){
+      fetch('/api/settings/key',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'clear'})})
+        .then(function(r){ return r.json(); })
+        .then(function(){ $('apikey').value=''; setSettingsMsg('Ключ отключён — внешний API открыт'); })
+        .catch(function(e){ setSettingsMsg('Ошибка: '+e.message); });
+    };
     applyTheme(); renderFiles(); refreshModels();
   });
 })();
@@ -188,6 +233,29 @@ UI_HTML = r'''<!doctype html>
 def load_registry():
     with open(os.path.join(paths.MODELS, "registry.json"), encoding="utf-8") as f:
         return json.load(f)
+
+
+SERVER_CFG = os.path.join(paths.MODELS, "server.json")
+
+
+def load_server_cfg():
+    try:
+        with open(SERVER_CFG, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def save_server_cfg(cfg):
+    os.makedirs(os.path.dirname(SERVER_CFG), exist_ok=True)
+    tmp = SERVER_CFG + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(cfg, f)
+    try:
+        os.chmod(tmp, 0o600)
+    except Exception:
+        pass
+    os.replace(tmp, SERVER_CFG)
 
 
 def available_models():
@@ -338,6 +406,18 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):  # тише
         pass
 
+    def _same_origin(self):
+        if (self.headers.get("Sec-Fetch-Site") or "").lower() == "same-origin":
+            return True
+        origin = self.headers.get("Origin")
+        host = self.headers.get("Host")
+        if origin and host:
+            try:
+                return urlparse(origin).netloc == host
+            except Exception:
+                pass
+        return False
+
     def _authorized(self):
         key = Handler.api_key
         if not key:
@@ -345,18 +425,7 @@ class Handler(BaseHTTPRequestHandler):
         h = (self.headers.get("Authorization") or "").strip()
         if h == f"Bearer {key}" or h == key:
             return True
-        # Веб-чат на том же origin — без ручного ключа.
-        if (self.headers.get("Sec-Fetch-Site") or "").lower() == "same-origin":
-            return True
-        origin = self.headers.get("Origin")
-        host = self.headers.get("Host")
-        if origin and host:
-            try:
-                if urlparse(origin).netloc == host:
-                    return True
-            except Exception:
-                pass
-        return False
+        return self._same_origin()
 
     def _cors(self):
         self.send_header("Access-Control-Allow-Origin", "*")
@@ -395,6 +464,12 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(200, {"status": "ok", "model": self.backend.model_id,
                                   "auth": bool(Handler.api_key), "ctx": CTX})
             return
+        if path == "/api/settings":
+            if not self._same_origin():
+                self._send_json(403, {"error": {"message": "forbidden"}})
+                return
+            self._send_json(200, {"auth": bool(Handler.api_key), "api_key": Handler.api_key or ""})
+            return
         if not self._authorized():
             self._send_json(401, {"error": {"message": "unauthorized"}})
             return
@@ -416,10 +491,43 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(404, {"error": {"message": "not found"}})
 
     def do_POST(self):
+        path = self.path.split("?")[0].rstrip("/")
+        if path.endswith("/api/settings/key"):
+            if not self._same_origin():
+                self._send_json(403, {"error": {"message": "forbidden"}})
+                return
+            try:
+                n = int(self.headers.get("Content-Length", "0"))
+                req = json.loads(self.rfile.read(n) or b"{}")
+            except Exception as e:
+                self._send_json(400, {"error": {"message": f"bad json: {e}"}})
+                return
+            action = str(req.get("action") or "generate")
+            if action == "clear":
+                Handler.api_key = ""
+                try:
+                    save_server_cfg({})
+                except Exception:
+                    pass
+                self._send_json(200, {"auth": False, "api_key": ""})
+                return
+            if action == "set":
+                newk = str(req.get("key") or "").strip()
+                if len(newk) < 8:
+                    self._send_json(400, {"error": {"message": "key too short (min 8)"}})
+                    return
+            else:
+                newk = secrets.token_hex(12)
+            Handler.api_key = newk
+            try:
+                save_server_cfg({"api_key": newk})
+            except Exception as e:
+                print(f"[openai_server] save key failed: {e}", file=sys.stderr, flush=True)
+            self._send_json(200, {"auth": True, "api_key": newk})
+            return
         if not self._authorized():
             self._send_json(401, {"error": {"message": "unauthorized"}})
             return
-        path = self.path.split("?")[0].rstrip("/")
         if not path.endswith("/chat/completions"):
             self._send_json(404, {"error": {"message": "not found"}})
             return
@@ -519,8 +627,16 @@ def main():
 
     print(f"[openai_server] loading {args.model} (ctx={CTX}) ...", flush=True)
     Handler.backend = Backend(args.model)
-    Handler.api_key = args.api_key
-    auth = "auth=on" if args.api_key else "auth=off"
+    key = (args.api_key or "").strip()
+    if key:
+        try:
+            save_server_cfg({"api_key": key})
+        except Exception:
+            pass
+    else:
+        key = str((load_server_cfg() or {}).get("api_key") or "")
+    Handler.api_key = key
+    auth = "auth=on" if key else "auth=off"
     print(f"[openai_server] ready: http://{args.host}:{args.port}/v1  model={args.model}  {auth}", flush=True)
 
     srv = ThreadingHTTPServer((args.host, args.port), Handler)

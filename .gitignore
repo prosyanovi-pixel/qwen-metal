@@ -2,6 +2,8 @@
 models/*.bin
 models/hf/
 models/*.log
+models/server.json
+models/server.json.tmp
 bin/
 scratch/
 *.dump
