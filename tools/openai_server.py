@@ -71,7 +71,7 @@ UI_HTML = r'''<!doctype html>
         if(!sel.children.length){ var o=document.createElement('option'); o.textContent='(нет моделей)'; sel.appendChild(o); }
         $('status').textContent='';
       })
-      .catch(function(e){ $('status').textContent='Модели: '+e.message; });
+      .catch(function(e){ $('status').textContent = (e.message.indexOf('401')>=0) ? 'HTTP 401: введите/проверьте API‑ключ' : ('Модели: '+e.message); });
   }
   function addMsg(role,text){
     var d=document.createElement('div'); d.className='msg '+role;
@@ -123,6 +123,12 @@ UI_HTML = r'''<!doctype html>
     $('send').onclick=send;
     $('clear').onclick=function(){ messages=[]; $('log').innerHTML=''; };
     $('input').addEventListener('keydown', function(e){ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(); } });
+    fetch('/health').then(function(r){ return r.json(); }).then(function(h){
+      if(h.auth){
+        $('token').placeholder='API‑ключ обязателен';
+        if(!$('token').value.trim()){ $('status').textContent='Введите API‑ключ'; $('token').focus(); }
+      }
+    }).catch(function(){});
     refreshModels();
   });
 })();
@@ -252,6 +258,10 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0].rstrip("/")
         if path in ("", "/ui", "/index.html"):
             self._send_html(200, UI_HTML)
+            return
+        if path in ("/health", "/healthz"):
+            self._send_json(200, {"status": "ok", "model": self.backend.model_id,
+                                  "auth": bool(Handler.api_key), "ctx": CTX})
             return
         if not self._authorized():
             self._send_json(401, {"error": {"message": "unauthorized"}})
