@@ -133,6 +133,33 @@ class Qc:
         print(f"fed    : {len(self.chat.fed)} токенов в KV-кэше")
 
 
+def pick_model(qc):
+    """Меню выбора модели по номеру (без ручного ввода id)."""
+    models = list(qc.reg.get("models", {}).items())
+    if not models:
+        print("нет моделей в registry.json")
+        return
+    print("доступные модели:")
+    for i, (mid, m) in enumerate(models, 1):
+        mark = "*" if mid == qc.model_id else " "
+        print(f" {mark} {i}) {mid}  —  {m.get('label', '')}")
+    try:
+        choice = input("номер или id (Enter — отмена): ").strip()
+    except (EOFError, KeyboardInterrupt):
+        print()
+        return
+    if not choice:
+        return
+    if choice.isdigit():
+        idx = int(choice) - 1
+        if 0 <= idx < len(models):
+            qc.switch(models[idx][0])
+        else:
+            print("нет такого номера")
+        return
+    qc.switch(choice)
+
+
 def do_slash(qc, line):
     parts = line.strip().split()
     cmd = parts[0]
@@ -142,13 +169,15 @@ def do_slash(qc, line):
     if cmd == "/help":
         print(HELP)
     elif cmd == "/model":
-        if not args:
-            print("доступные модели:")
-            for mid, m in qc.reg.get("models", {}).items():
-                mark = "*" if mid == qc.model_id else " "
-                print(f" {mark} {mid}  —  {m.get('label', '')}")
+        if args:
+            sel = args[0]
+            models = list(qc.reg.get("models", {}).items())
+            if sel.isdigit() and 1 <= int(sel) <= len(models):
+                qc.switch(models[int(sel) - 1][0])
+            else:
+                qc.switch(sel)
         else:
-            qc.switch(args[0])
+            pick_model(qc)
     elif cmd == "/add":
         if not args:
             print("usage: /add <path> [path...]")
@@ -207,6 +236,7 @@ def main():
     ap.add_argument("--temp", type=float, default=0.2)
     ap.add_argument("--topk", type=int, default=50)
     ap.add_argument("--topp", type=float, default=0.9)
+    ap.add_argument("--select", action="store_true", help="меню выбора модели при старте")
     args = ap.parse_args()
 
     reg = load_registry()
@@ -223,6 +253,8 @@ def main():
         print()
         qc.eng.close()
     else:
+        if args.select:
+            pick_model(qc)
         if args.file:
             qc.add_files(args.file)
         interactive(qc)

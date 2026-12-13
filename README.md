@@ -129,6 +129,7 @@ python3 tools/openai_server.py --model qwen3b-int8 --ctx 4096 \
 ```
 В `titan-crm` («Настройки → ИИ»): `provider=custom`,
 `baseUrl=http://<host>:8787/v1`, `apiKey=<TOKEN>`, `model=qwen3b-int8`.
+Встроенный **веб‑чат**: откройте `http://<host>:8787/` (выбор модели, токен, стриминг).
 Если `baseUrl` не `127.0.0.1` — включите `ai_internet_access=true`.
 Подробно (LAN/Tailscale/SSH, безопасность, cURL‑примеры) — `docs/OPENAI_SERVER.md`.
 Интеграция с titan-crm — `docs/TITAN_CRM.md`; готовые примеры — `examples/`.
@@ -140,6 +141,7 @@ python3 tools/openai_server.py --model qwen3b-int8 --ctx 4096 \
 ./qc -m qwen3b-int8 --file src/a.ts "что делает файл?"
 ```
 Интерактив: `/model [id]`, `/add <path>`, `/files`, `/context`, `/reset`, `/compact`, `/help`, `/quit`.
+`/model` без аргументов — **меню выбора по номеру**; `./qc --select` — меню при старте.
 Модель: `-m`, `$QC_MODEL` или `default` из реестра.
 
 ## Проверка «полезности»

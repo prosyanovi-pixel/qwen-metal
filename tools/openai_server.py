@@ -21,6 +21,115 @@ with open(os.devnull, "w") as _dn, contextlib.redirect_stderr(_dn), contextlib.r
 
 CTX = 2048
 
+UI_HTML = r'''<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>qwen-coder chat</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin:0; font:15px/1.4 -apple-system,Segoe UI,Roboto,sans-serif; background:#0f1115; color:#e6e6e6; }
+  header { display:flex; gap:8px; align-items:center; padding:10px 14px; background:#171a21; border-bottom:1px solid #262b36; flex-wrap:wrap; }
+  header b { margin-right:6px; }
+  select,input,button,textarea { font:inherit; background:#0f1115; color:#e6e6e6; border:1px solid #2b3140; border-radius:8px; padding:6px 8px; }
+  button { cursor:pointer; background:#2563eb; border-color:#2563eb; color:#fff; }
+  button:disabled { opacity:.5; cursor:default; }
+  #token { width:150px; }
+  #status { margin-left:auto; color:#9aa4b2; font-size:13px; }
+  #log { height: calc(100vh - 190px); overflow:auto; padding:14px; display:flex; flex-direction:column; gap:10px; }
+  .msg { display:flex; }
+  .msg.user { justify-content:flex-end; }
+  .bubble { max-width:min(760px,85%); padding:9px 12px; border-radius:12px; white-space:pre-wrap; word-wrap:break-word; }
+  .user .bubble { background:#1d4ed8; color:#fff; }
+  .assistant .bubble { background:#1b1f27; border:1px solid #262b36; }
+  footer { display:flex; gap:8px; padding:10px 14px; border-top:1px solid #262b36; background:#171a21; }
+  #input { flex:1; resize:none; height:44px; }
+</style></head>
+<body>
+<header>
+  <b>qwen-coder</b>
+  <select id="model" title="модель"></select>
+  <input id="token" type="password" placeholder="API‑ключ (если включён)" autocomplete="off">
+  <button id="clear" title="очистить">Очистить</button>
+  <span id="status"></span>
+</header>
+<div id="log"></div>
+<footer>
+  <textarea id="input" placeholder="Вопрос… (Enter — отправить, Shift+Enter — перенос)"></textarea>
+  <button id="send">Отправить</button>
+</footer>
+<script>
+(function(){
+  var messages=[];
+  var $=function(id){return document.getElementById(id);};
+  function refreshModels(){
+    var token=$('token').value.trim();
+    fetch('/v1/models',{headers: token?{Authorization:'Bearer '+token}:{}})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(j){
+        var sel=$('model'); sel.innerHTML='';
+        (j.data||[]).forEach(function(m){ var o=document.createElement('option'); o.value=m.id; o.textContent=m.id; sel.appendChild(o); });
+        if(!sel.children.length){ var o=document.createElement('option'); o.textContent='(нет моделей)'; sel.appendChild(o); }
+        $('status').textContent='';
+      })
+      .catch(function(e){ $('status').textContent='Модели: '+e.message; });
+  }
+  function addMsg(role,text){
+    var d=document.createElement('div'); d.className='msg '+role;
+    var b=document.createElement('div'); b.className='bubble'; b.textContent=text||''; d.appendChild(b);
+    $('log').appendChild(d); $('log').scrollTop=$('log').scrollHeight; return b;
+  }
+  function send(){
+    var text=$('input').value.trim(); if(!text) return;
+    $('input').value='';
+    messages.push({role:'user',content:text}); addMsg('user',text);
+    var bubble=addMsg('assistant',''); var acc='';
+    var token=$('token').value.trim(); var model=$('model').value;
+    $('send').disabled=true; $('status').textContent='генерирую…';
+    fetch('/v1/chat/completions',{method:'POST',
+      headers:Object.assign({'Content-Type':'application/json'}, token?{Authorization:'Bearer '+token}:{}),
+      body:JSON.stringify({model:model,messages:messages,stream:true,temperature:0.2,max_tokens:512})
+    }).then(function(resp){
+      if(!resp.ok) return resp.text().then(function(t){ throw new Error('HTTP '+resp.status+' '+t.slice(0,140)); });
+      var reader=resp.body.getReader(); var dec=new TextDecoder(); var buf='';
+      function pump(){
+        return reader.read().then(function(r){
+          if(r.done){ return; }
+          buf+=dec.decode(r.value,{stream:true});
+          var i, stop=false;
+          while((i=buf.indexOf('\n\n'))>=0){
+            var chunk=buf.slice(0,i); buf=buf.slice(i+2);
+            var lines=chunk.split('\n');
+            for(var k=0;k<lines.length;k++){
+              var line=lines[k]; if(line.indexOf('data: ')!==0) continue;
+              var data=line.slice(6); if(data==='[DONE]'){ stop=true; break; }
+              try{ var j=JSON.parse(data); var d=j.choices&&j.choices[0]&&j.choices[0].delta; if(d&&d.content){ acc+=d.content; bubble.textContent=acc; $('log').scrollTop=$('log').scrollHeight; } }catch(e){}
+            }
+            if(stop) break;
+          }
+          if(stop) return;
+          return pump();
+        });
+      }
+      return pump();
+    }).then(function(){
+      messages.push({role:'assistant',content:acc});
+      $('status').textContent='готово';
+    }).catch(function(e){ $('status').textContent='Ошибка: '+e.message; })
+      .finally(function(){ $('send').disabled=false; });
+  }
+  window.addEventListener('DOMContentLoaded', function(){
+    $('token').value=localStorage.getItem('qc_token')||'';
+    $('token').addEventListener('change', function(){ localStorage.setItem('qc_token',$('token').value.trim()); refreshModels(); });
+    $('send').onclick=send;
+    $('clear').onclick=function(){ messages=[]; $('log').innerHTML=''; };
+    $('input').addEventListener('keydown', function(e){ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(); } });
+    refreshModels();
+  });
+})();
+</script>
+</body></html>'''
+
+
 
 def load_registry():
     with open(os.path.join(paths.MODELS, "registry.json"), encoding="utf-8") as f:
@@ -140,10 +249,13 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(204); self._cors(); self.end_headers()
 
     def do_GET(self):
+        path = self.path.split("?")[0].rstrip("/")
+        if path in ("", "/ui", "/index.html"):
+            self._send_html(200, UI_HTML)
+            return
         if not self._authorized():
             self._send_json(401, {"error": {"message": "unauthorized"}})
             return
-        path = self.path.split("?")[0].rstrip("/")
         if path.endswith("/models"):
             model = self.backend.model_id
             body = {"object": "list", "data": [
@@ -226,6 +338,15 @@ class Handler(BaseHTTPRequestHandler):
         data = json.dumps(obj, ensure_ascii=False).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self._cors()
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _send_html(self, code, html):
+        data = html.encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self._cors()
         self.end_headers()
