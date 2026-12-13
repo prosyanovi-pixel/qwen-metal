@@ -1,0 +1,11 @@
+# Reverse-proxy (TLS) перед локальным OpenAI-совместимым сервером.
+# Caddy сам получает сертификат (нужен домен, указывающий на этот хост).
+#
+#   brew install caddy
+#   caddy run --config examples/Caddyfile
+#
+# Токен (Bearer) всё равно проверяет сам движок: --api-key / QC_API_KEY.
+
+qwen.example.com {
+    reverse_proxy 127.0.0.1:8787
+}

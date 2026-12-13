@@ -51,7 +51,8 @@ qwen-coder/
 ├── tools/               qc, openai_server, экспорт, REPL, эталон, пути
 ├── models/              registry.json, config_*.json, manifest*.json (веса .bin — не в git)
 ├── tests/               verify_model.py, results/
-├── docs/                ARCHITECTURE.md, OPENAI_SERVER.md, BENCHMARKS.md, DEPLOY.md
+├── docs/                ARCHITECTURE.md, OPENAI_SERVER.md, BENCHMARKS.md, DEPLOY.md, TITAN_CRM.md
+├── examples/            launchd plist, Caddyfile
 ├── qc                   лаунчер CLI
 ├── build.sh
 └── requirements.txt
@@ -99,6 +100,7 @@ python3 tools/openai_server.py --model qwen3b-int8 --ctx 4096 \
 `baseUrl=http://<host>:8787/v1`, `apiKey=<TOKEN>`, `model=qwen3b-int8`.
 Если `baseUrl` не `127.0.0.1` — включите `ai_internet_access=true`.
 Подробно (LAN/Tailscale/SSH, безопасность, cURL‑примеры) — `docs/OPENAI_SERVER.md`.
+Интеграция с titan-crm — `docs/TITAN_CRM.md`; готовые примеры — `examples/`.
 
 ## CLI `qc`
 ```bash

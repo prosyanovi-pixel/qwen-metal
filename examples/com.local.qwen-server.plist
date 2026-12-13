@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Пример launchd-агента для qwen-coder (macOS/Metal).
+  Скопировать в ~/Library/LaunchAgents/ и поправить пути/токен/модель:
+    launchctl load ~/Library/LaunchAgents/com.local.qwen-server.plist
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.local.qwen-server</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/youarex/mps-lab/qwen-coder/.venv/bin/python</string>
+    <string>/Users/youarex/mps-lab/qwen-coder/tools/openai_server.py</string>
+    <string>--model</string><string>qwen3b-int8</string>
+    <string>--ctx</string><string>4096</string>
+    <string>--host</string><string>0.0.0.0</string>
+  </array>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>QC_API_KEY</key><string>CHANGE_ME</string>
+    <key>QC_PORT</key><string>8787</string>
+  </dict>
+
+  <key>WorkingDirectory</key>
+  <string>/Users/youarex/mps-lab/qwen-coder</string>
+
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+
+  <key>StandardOutPath</key><string>/tmp/qwen-server.log</string>
+  <key>StandardErrorPath</key><string>/tmp/qwen-server.err</string>
+</dict>
+</plist>
