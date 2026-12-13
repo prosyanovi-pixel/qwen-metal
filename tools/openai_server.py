@@ -118,10 +118,18 @@ class Backend:
 
 class Handler(BaseHTTPRequestHandler):
     backend = None
+    api_key = ""
     protocol_version = "HTTP/1.1"
 
     def log_message(self, *a):  # тише
         pass
+
+    def _authorized(self):
+        key = Handler.api_key
+        if not key:
+            return True
+        h = (self.headers.get("Authorization") or "").strip()
+        return h == f"Bearer {key}" or h == key
 
     def _cors(self):
         self.send_header("Access-Control-Allow-Origin", "*")
@@ -132,6 +140,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(204); self._cors(); self.end_headers()
 
     def do_GET(self):
+        if not self._authorized():
+            self._send_json(401, {"error": {"message": "unauthorized"}})
+            return
         path = self.path.split("?")[0].rstrip("/")
         if path.endswith("/models"):
             model = self.backend.model_id
@@ -143,6 +154,9 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(404, {"error": {"message": "not found"}})
 
     def do_POST(self):
+        if not self._authorized():
+            self._send_json(401, {"error": {"message": "unauthorized"}})
+            return
         path = self.path.split("?")[0].rstrip("/")
         if not path.endswith("/chat/completions"):
             self._send_json(404, {"error": {"message": "not found"}})
@@ -224,14 +238,18 @@ def main():
     ap.add_argument("--model", default=os.environ.get("QC_MODEL", "qwen3b-int8"))
     ap.add_argument("--port", type=int, default=int(os.environ.get("QC_PORT", "8787")))
     ap.add_argument("--ctx", type=int, default=2048)
+    ap.add_argument("--host", default=os.environ.get("QC_HOST", "127.0.0.1"))
+    ap.add_argument("--api-key", default=os.environ.get("QC_API_KEY", ""))
     args = ap.parse_args()
     CTX = args.ctx
 
     print(f"[openai_server] loading {args.model} (ctx={CTX}) ...", flush=True)
     Handler.backend = Backend(args.model)
-    print(f"[openai_server] ready: http://127.0.0.1:{args.port}/v1  model={args.model}", flush=True)
+    Handler.api_key = args.api_key
+    auth = "auth=on" if args.api_key else "auth=off"
+    print(f"[openai_server] ready: http://{args.host}:{args.port}/v1  model={args.model}  {auth}", flush=True)
 
-    srv = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    srv = ThreadingHTTPServer((args.host, args.port), Handler)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

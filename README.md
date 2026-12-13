@@ -100,6 +100,24 @@ python3 tests/verify_model.py --model qwen3b-int8 --attempts 2 --temp 0.4
 Код проекта — **MIT** (см. `LICENSE`).
 Модели и веса — под лицензией их авторов (Qwen2.5-Coder, Apache-2.0).
 
+## Удалённый доступ (движок на одной машине, CRM на другой)
+Сервер по умолчанию слушает `127.0.0.1`. Для доступа по сети:
+```bash
+python3 tools/openai_server.py --model qwen3b-int8 --ctx 4096 \
+  --host 0.0.0.0 --api-key <TOKEN>
+```
+В titan-crm («Настройки → ИИ») добавить модель:
+- `provider = custom`
+- `baseUrl = http://<host>:8787/v1`
+- `apiKey = <TOKEN>`
+- `model = qwen3b-int8`
+
+Важно:
+- при `baseUrl` не `127.0.0.1` включите `ai_internet_access = true`, иначе CRM уйдёт в mock;
+- не выставляйте порт в интернет: используйте LAN/Tailscale или SSH‑туннель;
+- альтернатива без `--host`: `ssh -N -L 8787:127.0.0.1:8787 user@host`,
+  тогда `baseUrl = http://127.0.0.1:8787/v1` (и это считается локальным).
+
 ## Ограничения реализации
 - Архитектура движка: Qwen2.5 (SiLU MLP, GQA, RMSNorm, RoPE, bias у qkv). `head_dim` обязан быть 128.
 - int4 — групповая симметричная квантизация G=64 (embed/lm_head/_proj).
