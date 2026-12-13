@@ -22,36 +22,46 @@ with open(os.devnull, "w") as _dn, contextlib.redirect_stderr(_dn), contextlib.r
 CTX = 2048
 
 UI_HTML = r'''<!doctype html>
-<html lang="ru"><head>
+<html lang="ru" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>qwen-coder chat</title>
 <style>
-  :root { color-scheme: light dark; }
-  body { margin:0; font:15px/1.4 -apple-system,Segoe UI,Roboto,sans-serif; background:#0f1115; color:#e6e6e6; }
-  header { display:flex; gap:8px; align-items:center; padding:10px 14px; background:#171a21; border-bottom:1px solid #262b36; flex-wrap:wrap; }
-  header b { margin-right:6px; }
-  select,input,button,textarea { font:inherit; background:#0f1115; color:#e6e6e6; border:1px solid #2b3140; border-radius:8px; padding:6px 8px; }
-  button { cursor:pointer; background:#2563eb; border-color:#2563eb; color:#fff; }
-  button:disabled { opacity:.5; cursor:default; }
-  #token { width:150px; }
-  #status { margin-left:auto; color:#9aa4b2; font-size:13px; }
-  #log { height: calc(100vh - 190px); overflow:auto; padding:14px; display:flex; flex-direction:column; gap:10px; }
-  .msg { display:flex; }
-  .msg.user { justify-content:flex-end; }
-  .bubble { max-width:min(760px,85%); padding:9px 12px; border-radius:12px; white-space:pre-wrap; word-wrap:break-word; }
-  .user .bubble { background:#1d4ed8; color:#fff; }
-  .assistant .bubble { background:#1b1f27; border:1px solid #262b36; }
-  footer { display:flex; gap:8px; padding:10px 14px; border-top:1px solid #262b36; background:#171a21; }
-  #input { flex:1; resize:none; height:44px; }
+  :root{--bg:#0f1115;--fg:#e6e6e6;--panel:#171a21;--border:#262b36;--bubble:#1b1f27;--user:#1d4ed8;--muted:#9aa4b2;--chip:#242a36;}
+  html[data-theme="light"]{--bg:#f7f8fa;--fg:#1a1a1a;--panel:#ffffff;--border:#e2e5ea;--bubble:#f0f2f5;--user:#2563eb;--muted:#6b7280;--chip:#e8ecf3;}
+  *{box-sizing:border-box;}
+  body{margin:0;font:15px/1.4 -apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);}
+  header{display:flex;gap:8px;align-items:center;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--border);flex-wrap:wrap;}
+  header b{margin-right:6px;}
+  select,input,button,textarea{font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:6px 8px;}
+  button{cursor:pointer;background:var(--panel);border-color:var(--border);}
+  #send{background:var(--user);border-color:var(--user);color:#fff;}
+  button:disabled{opacity:.5;cursor:default;}
+  #token{width:160px;}
+  #status{margin-left:auto;color:var(--muted);font-size:13px;}
+  #filesbar{display:none;gap:8px;flex-wrap:wrap;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--border);}
+  .chip{background:var(--chip);border-radius:999px;padding:3px 10px;font-size:13px;}
+  .chip a{color:var(--muted);text-decoration:none;margin-left:6px;}
+  #log{height:calc(100vh - 220px);overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;}
+  .msg{display:flex;}
+  .msg.user{justify-content:flex-end;}
+  .bubble{max-width:min(820px,86%);padding:9px 12px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word;}
+  .user .bubble{background:var(--user);color:#fff;}
+  .assistant .bubble{background:var(--bubble);border:1px solid var(--border);}
+  footer{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--border);background:var(--panel);}
+  #input{flex:1;resize:none;height:46px;}
 </style></head>
 <body>
 <header>
   <b>qwen-coder</b>
-  <select id="model" title="модель"></select>
+  <select id="model" title="модель (переключение при запросе)"></select>
   <input id="token" type="password" placeholder="API‑ключ (если включён)" autocomplete="off">
-  <button id="clear" title="очистить">Очистить</button>
+  <button id="theme">Тема</button>
+  <button id="attach">Файл</button>
+  <input id="file" type="file" multiple style="display:none">
+  <button id="clear">Очистить</button>
   <span id="status"></span>
 </header>
+<div id="filesbar"></div>
 <div id="log"></div>
 <footer>
   <textarea id="input" placeholder="Вопрос… (Enter — отправить, Shift+Enter — перенос)"></textarea>
@@ -59,8 +69,24 @@ UI_HTML = r'''<!doctype html>
 </footer>
 <script>
 (function(){
-  var messages=[];
-  var $=function(id){return document.getElementById(id);};
+  var messages=[], pending=[];
+  var themeMode = localStorage.getItem('qc_theme') || 'auto';
+  function $(id){return document.getElementById(id);}
+  function applyTheme(){
+    var m = themeMode==='auto' ? (matchMedia('(prefers-color-scheme: light)').matches?'light':'dark') : themeMode;
+    document.documentElement.setAttribute('data-theme', m);
+    $('theme').textContent = 'Тема: '+themeMode;
+  }
+  function renderFiles(){
+    var box=$('filesbar'); box.innerHTML='';
+    pending.forEach(function(f,i){
+      var chip=document.createElement('span'); chip.className='chip'; chip.textContent=f.name+' ';
+      var x=document.createElement('a'); x.href='#'; x.textContent='×';
+      x.onclick=function(e){ e.preventDefault(); pending.splice(i,1); renderFiles(); };
+      chip.appendChild(x); box.appendChild(chip);
+    });
+    box.style.display = pending.length ? 'flex' : 'none';
+  }
   function refreshModels(){
     var token=$('token').value.trim();
     fetch('/v1/models',{headers: token?{Authorization:'Bearer '+token}:{}})
@@ -69,6 +95,8 @@ UI_HTML = r'''<!doctype html>
         var sel=$('model'); sel.innerHTML='';
         (j.data||[]).forEach(function(m){ var o=document.createElement('option'); o.value=m.id; o.textContent=m.id; sel.appendChild(o); });
         if(!sel.children.length){ var o=document.createElement('option'); o.textContent='(нет моделей)'; sel.appendChild(o); }
+        var saved=localStorage.getItem('qc_model');
+        if(saved){ for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value===saved){ sel.selectedIndex=i; break; } } }
         $('status').textContent='';
       })
       .catch(function(e){ $('status').textContent = (e.message.indexOf('401')>=0) ? 'HTTP 401: введите/проверьте API‑ключ' : ('Модели: '+e.message); });
@@ -79,9 +107,16 @@ UI_HTML = r'''<!doctype html>
     $('log').appendChild(d); $('log').scrollTop=$('log').scrollHeight; return b;
   }
   function send(){
-    var text=$('input').value.trim(); if(!text) return;
+    var text=$('input').value.trim();
+    if(!text && pending.length===0) return;
+    var filesBlock='';
+    pending.forEach(function(f){ filesBlock += '\n\n=== '+f.name+' ===\n'+'```\n'+f.text+'\n```\n'; });
+    var names = pending.map(function(f){return f.name;});
+    var display = text + (names.length ? '  [файлы: '+names.join(', ')+']' : '');
+    var content = (filesBlock ? ('Файлы для обсуждения:'+filesBlock+'\n\n') : '') + text;
     $('input').value='';
-    messages.push({role:'user',content:text}); addMsg('user',text);
+    messages.push({role:'user',content:content}); addMsg('user',display);
+    pending=[]; renderFiles();
     var bubble=addMsg('assistant',''); var acc='';
     var token=$('token').value.trim(); var model=$('model').value;
     $('send').disabled=true; $('status').textContent='генерирую…';
@@ -100,9 +135,10 @@ UI_HTML = r'''<!doctype html>
             var chunk=buf.slice(0,i); buf=buf.slice(i+2);
             var lines=chunk.split('\n');
             for(var k=0;k<lines.length;k++){
-              var line=lines[k]; if(line.indexOf('data: ')!==0) continue;
-              var data=line.slice(6); if(data==='[DONE]'){ stop=true; break; }
-              try{ var j=JSON.parse(data); var d=j.choices&&j.choices[0]&&j.choices[0].delta; if(d&&d.content){ acc+=d.content; bubble.textContent=acc; $('log').scrollTop=$('log').scrollHeight; } }catch(e){}
+              var line=lines[k]; if(line.indexOf('data: ')===0){
+                var data=line.slice(6); if(data==='[DONE]'){ stop=true; break; }
+                try{ var j=JSON.parse(data); var d=j.choices&&j.choices[0]&&j.choices[0].delta; if(d&&d.content){ acc+=d.content; bubble.textContent=acc; $('log').scrollTop=$('log').scrollHeight; } }catch(e){}
+              }
             }
             if(stop) break;
           }
@@ -114,12 +150,25 @@ UI_HTML = r'''<!doctype html>
     }).then(function(){
       messages.push({role:'assistant',content:acc});
       $('status').textContent='готово';
-    }).catch(function(e){ $('status').textContent='Ошибка: '+e.message; })
+    }).catch(function(e){ $('status').textContent = (e.message.indexOf('401')>=0) ? 'Ошибка 401: неверный/пустой API‑ключ' : ('Ошибка: '+e.message); })
       .finally(function(){ $('send').disabled=false; });
   }
   window.addEventListener('DOMContentLoaded', function(){
     $('token').value=localStorage.getItem('qc_token')||'';
     $('token').addEventListener('change', function(){ localStorage.setItem('qc_token',$('token').value.trim()); refreshModels(); });
+    $('model').addEventListener('change', function(){ localStorage.setItem('qc_model',$('model').value); });
+    $('theme').onclick=function(){ themeMode = themeMode==='auto'?'light':(themeMode==='light'?'dark':'auto'); localStorage.setItem('qc_theme',themeMode); applyTheme(); };
+    $('attach').onclick=function(){ $('file').click(); };
+    $('file').onchange=function(){
+      var fs=$('file').files;
+      for(var i=0;i<fs.length;i++){ (function(file){
+        if(file.size>300000){ $('status').textContent='Файл слишком большой: '+file.name; return; }
+        var r=new FileReader();
+        r.onload=function(){ var t=String(r.result); if(t.indexOf('\u0000')>=0){ $('status').textContent='Похоже, бинарный файл: '+file.name; return; } pending.push({name:file.name,text:t}); renderFiles(); };
+        r.readAsText(file);
+      })(fs[i]); }
+      $('file').value='';
+    };
     $('send').onclick=send;
     $('clear').onclick=function(){ messages=[]; $('log').innerHTML=''; };
     $('input').addEventListener('keydown', function(e){ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(); } });
@@ -129,17 +178,36 @@ UI_HTML = r'''<!doctype html>
         if(!$('token').value.trim()){ $('status').textContent='Введите API‑ключ'; $('token').focus(); }
       }
     }).catch(function(){});
-    refreshModels();
+    applyTheme(); renderFiles(); refreshModels();
   });
 })();
 </script>
-</body></html>'''
+</body></html>
+'''
 
 
 
 def load_registry():
     with open(os.path.join(paths.MODELS, "registry.json"), encoding="utf-8") as f:
         return json.load(f)
+
+
+def available_models():
+    """Модели из registry.json, у которых есть manifest и .bin на диске."""
+    try:
+        reg = load_registry()
+    except Exception:
+        return []
+    out = []
+    for mid, m in (reg.get("models") or {}).items():
+        try:
+            ok = os.path.exists(os.path.join(paths.MODELS, m["manifest"])) and \
+                 os.path.exists(os.path.join(paths.MODELS, m["bin"]))
+            if ok:
+                out.append(mid)
+        except Exception:
+            pass
+    return out
 
 
 def sanitize(messages):
@@ -162,12 +230,43 @@ def sanitize(messages):
 
 class Backend:
     def __init__(self, model_id):
+        self.lock = threading.Lock()
+        self._load(model_id)
+
+    def _load(self, model_id):
         reg = load_registry()
         meta = reg["models"][model_id]
         self.model_id = model_id
         self.label = meta.get("label", model_id)
         self.eng = repl.Engine(meta["manifest"], meta["bin"], CTX, meta.get("config"))
-        self.lock = threading.Lock()
+
+    def switch(self, model_id):
+        """Переключить модель (в рамках блокировки). При ошибке — откат к прежней."""
+        if not model_id or model_id == self.model_id:
+            return
+        try:
+            reg = load_registry()
+        except Exception:
+            return
+        if model_id not in (reg.get("models") or {}):
+            return
+        old = self.model_id
+        try:
+            self.eng.close()
+        except Exception:
+            pass
+        try:
+            self._load(model_id)
+        except Exception as e:
+            print(f"[openai_server] switch to {model_id} failed: {e}", file=sys.stderr, flush=True)
+            try:
+                self._load(old)
+            except Exception:
+                pass
+
+    def ensure(self, model_id):
+        with self.lock:
+            self.switch(model_id)
 
     def tokenize(self, messages):
         msgs = sanitize(messages)
@@ -198,11 +297,13 @@ class Backend:
         base = [{"role": "system", "content": sys_text}] if sys_text else []
         return enc(base + [{"role": "user", "content": "..."}])[-limit:]
 
-    def complete(self, messages, max_tokens=256, temperature=0.0, top_p=1.0, stream_cb=None):
+    def complete(self, messages, max_tokens=256, temperature=0.0, top_p=1.0, stream_cb=None, model_id=None):
         ids = self.tokenize(messages)
         mt = max(1, min(int(max_tokens or 256), CTX - len(ids) - 1))
         topk = 0 if temperature <= 0 else 40
         with self.lock:
+            if model_id:
+                self.switch(model_id)
             self.eng.reset()
             self.eng.feed(ids)
             out_ids = []
@@ -287,9 +388,17 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(401, {"error": {"message": "unauthorized"}})
             return
         if path.endswith("/models"):
-            model = self.backend.model_id
+            ids = available_models()
+            cur = self.backend.model_id
+            if cur in ids:
+                ids = [cur] + [m for m in ids if m != cur]
+            elif ids:
+                ids = ids
+            else:
+                ids = [cur]
             body = {"object": "list", "data": [
-                {"id": model, "object": "model", "created": int(time.time()), "owned_by": "local"}
+                {"id": m, "object": "model", "created": int(time.time()), "owned_by": "local"}
+                for m in ids
             ]}
             self._send_json(200, body)
         else:
@@ -311,6 +420,9 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         model = req.get("model") or self.backend.model_id
+        if model:
+            self.backend.ensure(model)
+        model = self.backend.model_id
         messages = req.get("messages") or []
         max_tokens = req.get("max_tokens") or req.get("max_completion_tokens") or 256
         temperature = req.get("temperature", 0.0) or 0.0
@@ -320,7 +432,7 @@ class Handler(BaseHTTPRequestHandler):
         cid = f"chatcmpl-local-{ts}"
 
         if not stream:
-            text, usage = self.backend.complete(messages, max_tokens, temperature, top_p)
+            text, usage = self.backend.complete(messages, max_tokens, temperature, top_p, model_id=model)
             body = {
                 "id": cid, "object": "chat.completion", "created": ts, "model": model,
                 "choices": [{"index": 0, "message": {"role": "assistant", "content": text},
@@ -351,7 +463,7 @@ class Handler(BaseHTTPRequestHandler):
             holder = {}
             text, usage = self.backend.complete(
                 messages, max_tokens, temperature, top_p,
-                stream_cb=lambda d: chunk({"content": d}))
+                stream_cb=lambda d: chunk({"content": d}), model_id=model)
             holder["usage"] = usage
             chunk({}, finish="stop", usage=usage)
             self.wfile.write(b"data: [DONE]\n\n"); self.wfile.flush()
