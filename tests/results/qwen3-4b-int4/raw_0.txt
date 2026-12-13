@@ -1,33 +1,16 @@
 ```ts
-/** A binary search tree with numeric keys. */
-class BST {
+/** A node in a binary search tree. */
+class TreeNode {
+  constructor(public key: number, public left: TreeNode | null = null, public right: TreeNode | null = null) {}
+}
+
+/** A binary search tree that stores numeric keys. */
+class BinarySearchTree {
   private root: TreeNode | null = null;
 
-  /** Insert a value into the tree. Duplicates are ignored. */
+  /** Insert a value into the tree. Duplicate keys are not allowed. */
   insert(v: number): void {
     this.root = this.insertRecursive(this.root, v);
-  }
-
-  /** Search for a value in the tree. Returns true if found. */
-  search(v: number): boolean {
-    return this.searchRecursive(this.root, v);
-  }
-
-  /** Delete a value from the tree. */
-  delete(v: number): void {
-    this.root = this.deleteRecursive(this.root, v);
-  }
-
-  /** Perform an in-order traversal and return numbers in ascending order. */
-  inOrderTraversal(): number[] {
-    const result: number[] = [];
-    this.inOrderTraversalRecursive(this.root, result);
-    return result;
-  }
-
-  /** Returns the height of the tree (0 for empty). */
-  height(): number {
-    return this.heightRecursive(this.root);
   }
 
   private insertRecursive(node: TreeNode | null, v: number): TreeNode | null {
@@ -45,6 +28,11 @@ class BST {
     return node;
   }
 
+  /** Search for a value in the tree and return true if found. */
+  search(v: number): boolean {
+    return this.searchRecursive(this.root, v);
+  }
+
   private searchRecursive(node: TreeNode | null, v: number): boolean {
     if (node === null) {
       return false;
@@ -52,11 +40,12 @@ class BST {
     if (v === node.key) {
       return true;
     }
-    if (v < node.key) {
-      return this.searchRecursive(node.left, v);
-    } else {
-      return this.searchRecursive(node.right, v);
-    }
+    return v < node.key ? this.searchRecursive(node.left, v) : this.searchRecursive(node.right, v);
+  }
+
+  /** Delete a value from the tree. */
+  delete(v: number): void {
+    this.root = this.deleteRecursive(this.root, v);
   }
 
   private deleteRecursive(node: TreeNode | null, v: number): TreeNode | null {
@@ -91,12 +80,25 @@ class BST {
     return current!;
   }
 
+  /** Perform an in-order traversal and return the values in ascending order. */
+  inOrderTraversal(): number[] {
+    const result: number[] = [];
+    this.inOrderTraversalRecursive(this.root, result);
+    return result;
+  }
+
   private inOrderTraversalRecursive(node: TreeNode | null, result: number[]): void {
-    if (node !== null) {
-      this.inOrderTraversalRecursive(node.left, result);
-      result.push(node.key);
-      this.inOrderTraversalRecursive(node.right, result);
+    if (node === null) {
+      return;
     }
+    this.inOrderTraversalRecursive(node.left, result);
+    result.push(node.key);
+    this.inOrderTraversalRecursive(node.right, result);
+  }
+
+  /** Return the height of the tree (number of nodes on the longest path from root to leaf). */
+  height(): number {
+    return this.heightRecursive(this.root);
   }
 
   private heightRecursive(node: TreeNode | null): number {
@@ -106,17 +108,6 @@ class BST {
     const leftHeight = this.heightRecursive(node.left);
     const rightHeight = this.heightRecursive(node.right);
     return 1 + Math.max(leftHeight, rightHeight);
-  }
-}
-
-/** A node in the binary search tree. */
-class TreeNode {
-  key: number;
-  left: TreeNode | null = null;
-  right: TreeNode | null = null;
-
-  constructor(key: number) {
-    this.key = key;
   }
 }
 ```

@@ -109,6 +109,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path in ("/health", "/healthz"):
             self._send_json(200, {"status": "ok", "model": self.backend.model_id,
+                                  "loaded": self.backend.loaded,
                                   "auth": bool(Handler.api_key), "ctx": CTX})
             return
         if path == "/api/settings":
@@ -116,6 +117,12 @@ class Handler(BaseHTTPRequestHandler):
                 self._send_json(403, {"error": {"message": "forbidden"}})
                 return
             self._send_json(200, {"auth": bool(Handler.api_key), "api_key": Handler.api_key or ""})
+            return
+        if path == "/api/status":
+            if not (self._same_origin() or self._authorized()):
+                self._send_json(403, {"error": {"message": "forbidden"}})
+                return
+            self._send_json(200, self.backend.status())
             return
         if not self._authorized():
             self._send_json(401, {"error": {"message": "unauthorized"}})
@@ -140,6 +147,30 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?")[0].rstrip("/")
+        if path == "/api/unload":
+            if not (self._same_origin() or self._authorized()):
+                self._send_json(403, {"error": {"message": "forbidden"}})
+                return
+            changed = self.backend.unload()
+            self._send_json(200, {"unloaded": changed, **self.backend.status()})
+            return
+        if path == "/api/load":
+            if not (self._same_origin() or self._authorized()):
+                self._send_json(403, {"error": {"message": "forbidden"}})
+                return
+            try:
+                n = int(self.headers.get("Content-Length", "0"))
+                req = json.loads(self.rfile.read(n) or b"{}")
+            except Exception:
+                req = {}
+            model = req.get("model") or self.backend.model_id
+            try:
+                self.backend.ensure(model)
+            except Exception as e:
+                self._send_json(500, {"error": {"message": f"load failed: {e}"}})
+                return
+            self._send_json(200, self.backend.status())
+            return
         if path.endswith("/api/settings/key"):
             if not self._same_origin():
                 self._send_json(403, {"error": {"message": "forbidden"}})
@@ -423,15 +454,20 @@ def main():
                     help="id draft-модели для --spec")
     ap.add_argument("--spec-k", type=int, default=int(os.environ.get("QC_SPEC_K", "4")),
                     help="сколько токенов предлагает draft за шаг")
+    ap.add_argument("--idle-unload", type=int,
+                    default=int(os.environ.get("QC_IDLE_UNLOAD", "0")),
+                    help="выгрузить модель после N секунд без запросов (0 = не выгружать)")
     args = ap.parse_args()
     global CTX, KV_I8
     CTX = args.ctx
     KV_I8 = bool(args.kv_int8)
 
     print(f"[openai_server] loading {args.model} (ctx={CTX}, kv_i8={'on' if KV_I8 else 'off'}"
-          f"{', spec=' + args.draft if args.spec else ''}) ...", flush=True)
+          f"{', spec=' + args.draft if args.spec else ''}"
+          f"{', idle_unload=' + str(args.idle_unload) if args.idle_unload else ''}) ...", flush=True)
     Handler.backend = Backend(args.model, CTX, kv_int8=KV_I8, spec=args.spec,
-                              spec_draft=args.draft, spec_k=args.spec_k)
+                              spec_draft=args.draft, spec_k=args.spec_k,
+                              idle_unload=args.idle_unload)
     key = (args.api_key or "").strip()
     if key:
         try:
@@ -451,7 +487,7 @@ def main():
         pass
     finally:
         try:
-            Handler.backend.eng.close()
+            Handler.backend.close()
         except Exception:
             pass
 

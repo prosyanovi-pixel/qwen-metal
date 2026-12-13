@@ -1,7 +1,5 @@
 ```ts
-/**
- * A binary search tree where each node holds a numeric key.
- */
+/** A binary search tree where each node holds a numeric key. */
 class TreeNode {
   key: number;
   left: TreeNode | null = null;
@@ -12,13 +10,10 @@ class TreeNode {
   }
 }
 
-/**
- * A binary search tree with insert, search, delete, inOrderTraversal, and height methods.
- */
 class BinarySearchTree {
-  root: TreeNode | null = null;
+  private root: TreeNode | null = null;
 
-  /** Insert a value into the tree. */
+  /** Insert a value, ignoring duplicates. */
   insert(key: number): void {
     this.root = this._insert(this.root, key);
   }
@@ -35,7 +30,7 @@ class BinarySearchTree {
     return node;
   }
 
-  /** Search for a value in the tree. */
+  /** Search for a value and return true if found. */
   search(key: number): boolean {
     return this._search(this.root, key);
   }
@@ -54,7 +49,7 @@ class BinarySearchTree {
     }
   }
 
-  /** Delete a value from the tree. */
+  /** Delete a value. */
   delete(key: number): void {
     this.root = this._delete(this.root, key);
   }
@@ -87,22 +82,22 @@ class BinarySearchTree {
     return node;
   }
 
-  /** Perform an in-order traversal of the tree and return the keys in ascending order. */
+  /** Perform an in-order traversal and return the keys in ascending order. */
   inOrderTraversal(): number[] {
-    const result: number[] = [];
-    this._inOrderTraversal(this.root, result);
+    return this._inOrder(this.root, []);
+  }
+
+  private _inOrder(node: TreeNode | null, result: number[]): number[] {
+    if (node === null) {
+      return result;
+    }
+    this._inOrder(node.left, result);
+    result.push(node.key);
+    this._inOrder(node.right, result);
     return result;
   }
 
-  private _inOrderTraversal(node: TreeNode | null, result: number[]): void {
-    if (node !== null) {
-      this._inOrderTraversal(node.left, result);
-      result.push(node.key);
-      this._inOrderTraversal(node.right, result);
-    }
-  }
-
-  /** Return the height of the tree. */
+  /** Calculate the height of the tree. */
   height(): number {
     return this._height(this.root);
   }

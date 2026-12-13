@@ -1,5 +1,5 @@
 """Общие компоненты OpenAI-сервера: реестр, Backend, текстовые утилиты, tools."""
-import os, sys, json, contextlib, threading
+import os, sys, json, time, contextlib, threading
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths  # noqa: E402
@@ -59,20 +59,37 @@ def available_models():
 
 
 class Backend:
-    def __init__(self, model_id, ctx=2048, kv_int8=False, spec=None, spec_draft=None, spec_k=4):
+    def __init__(self, model_id, ctx=2048, kv_int8=False, spec=None, spec_draft=None,
+                 spec_k=4, idle_unload=0):
         self.ctx = int(ctx)
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()
         self.kv_int8 = bool(kv_int8)
         self.spec = spec
         self.spec_draft = spec_draft
         self.spec_k = int(spec_k or 4)
+        self.idle_unload = int(idle_unload or 0)
+        self.model_id = None
+        self.label = ""
+        self.eng = None
+        self.cached_ids = []
+        self.last_used = time.time()
+        self._stop = threading.Event()
+        self._idle_thread = None
         self._load(model_id)
+        if self.idle_unload > 0:
+            self._idle_thread = threading.Thread(target=self._idle_loop, daemon=True)
+            self._idle_thread.start()
+
+    @property
+    def loaded(self):
+        return self.eng is not None
+
+    def touch(self):
+        self.last_used = time.time()
 
     def _load(self, model_id):
         reg = load_registry()
         meta = reg["models"][model_id]
-        self.model_id = model_id
-        self.label = meta.get("label", model_id)
         repl.use_tokenizer(meta.get("tokenizer", repl.MID))
         tgt = repl.Engine(meta["manifest"], meta["bin"], self.ctx, meta.get("config"),
                           kv_int8=self.kv_int8)
@@ -82,15 +99,41 @@ class Backend:
             dm = reg["models"][self.spec_draft]
             draft = repl.Engine(dm["manifest"], dm["bin"], self.ctx, dm.get("config"),
                                 kv_int8=self.kv_int8)
-            self.eng = repl.SpecEngine(tgt, draft, self.ctx, k=self.spec_k)
+            eng = repl.SpecEngine(tgt, draft, self.ctx, k=self.spec_k)
         else:
-            self.eng = tgt
+            eng = tgt
+        self.model_id = model_id
+        self.label = meta.get("label", model_id)
+        self.eng = eng
+        self.cached_ids = []
+        self.touch()
+        print(f"[openai_server] loaded {model_id}", file=sys.stderr, flush=True)
+
+    def _unload_locked(self):
+        eng = self.eng
+        if eng is None:
+            return False
+        self.eng = None
+        self.cached_ids = []
+        try:
+            eng.close()
+        except Exception as e:
+            print(f"[openai_server] unload error: {e}", file=sys.stderr, flush=True)
+        print(f"[openai_server] unloaded {self.model_id}", file=sys.stderr, flush=True)
+        return True
+
+    def unload(self):
+        with self.lock:
+            return self._unload_locked()
 
     def switch(self, model_id):
-        """Переключить модель (в рамках блокировки). При ошибке — откат к прежней."""
-        if not model_id or model_id == self.model_id:
+        """Загрузить модель, при необходимости выгрузив текущую."""
+        if not model_id:
+            model_id = self.model_id
+        if not model_id:
             return
-        self.cached_ids = []
+        if model_id == self.model_id and self.eng is not None:
+            return
         try:
             reg = load_registry()
         except Exception:
@@ -98,22 +141,45 @@ class Backend:
         if model_id not in (reg.get("models") or {}):
             return
         old = self.model_id
-        try:
-            self.eng.close()
-        except Exception:
-            pass
+        if self.eng is not None:
+            try:
+                self.eng.close()
+            except Exception:
+                pass
+            self.eng = None
+            self.cached_ids = []
         try:
             self._load(model_id)
         except Exception as e:
             print(f"[openai_server] switch to {model_id} failed: {e}", file=sys.stderr, flush=True)
-            try:
-                self._load(old)
-            except Exception:
-                pass
+            if old:
+                try:
+                    self._load(old)
+                except Exception:
+                    pass
 
-    def ensure(self, model_id):
+    def ensure(self, model_id=None):
         with self.lock:
-            self.switch(model_id)
+            self.switch(model_id or self.model_id)
+
+    def _idle_loop(self):
+        while not self._stop.wait(1.0):
+            if self.idle_unload <= 0 or not self.loaded:
+                continue
+            if time.time() - self.last_used < self.idle_unload:
+                continue
+            with self.lock:
+                if self.loaded and time.time() - self.last_used >= self.idle_unload:
+                    self._unload_locked()
+
+    def close(self):
+        self._stop.set()
+        self.unload()
+
+    def status(self):
+        return {"loaded": self.loaded, "model": self.model_id, "label": self.label,
+                "ctx": self.ctx, "kv_i8": self.kv_int8, "spec": bool(self.spec),
+                "idle_unload": self.idle_unload, "last_used": int(self.last_used)}
 
     def tokenize(self, messages):
         msgs = sanitize(messages)
@@ -161,6 +227,9 @@ class Backend:
         with self.lock:
             if model_id:
                 self.switch(model_id)
+            if self.eng is None:
+                raise RuntimeError("model not loaded")
+            self.touch()
             spec = isinstance(self.eng, repl.SpecEngine)
             # JSON-constrained режим идёт через target (draft-проверка тут не нужна)
             eng = self.eng.tgt if (spec and json_mode) else self.eng
@@ -216,6 +285,7 @@ class Backend:
                 self.cached_ids = []
             else:
                 self.cached_ids = list(ids) + list(out_ids)
+            self.touch()
 
         if stream_cb is not None:
             text = ""

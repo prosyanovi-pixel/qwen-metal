@@ -21,7 +21,9 @@ python3 tools/openai_server.py --model qwen3b-int8 --ctx 4096 \
 - `--kv-int8` (`QC_KV_INT8=1`) — int8‑кэш KV (экономия VRAM);
 - `--spec` (`QC_SPEC=1`), `--draft` (`QC_DRAFT`, по умолчанию `qwen1.5b-int4`),
   `--spec-k` (`QC_SPEC_K`, 4) — speculative decoding (экспериментально; на текущих
-  ядрах медленнее обычной генерации, по умолчанию выключен).
+  ядрах медленнее обычной генерации, по умолчанию выключен);
+- `--idle-unload N` (`QC_IDLE_UNLOAD`) — выгрузить модель из VRAM после N секунд
+  без запросов (0 = не выгружать). Модель загрузится лениво при следующем запросе.
 
 ## Эндпоинты
 ### `GET /v1/models`
@@ -38,6 +40,21 @@ Bearer (или same-origin). Body `{"messages":[...]}` →
 ```
 `tokens_raw` — полный размер, `tokens_effective` — сколько реально уйдёт после обрезки.
 Удобно для индикатора контекста во внешних клиентах (CRM).
+### `GET /api/status`
+Same-origin или Bearer. Состояние движка:
+```json
+{"loaded":true,"model":"qwen3b-int8","label":"...","ctx":4096,
+ "kv_i8":false,"spec":false,"idle_unload":0,"last_used":1730000000}
+```
+
+### `POST /api/unload`
+Выгрузить модель и освободить VRAM (движок-процесс завершается). Ответ:
+`{"unloaded":true,"loaded":false,...}`. Повторная выгрузка — `unloaded:false`.
+
+### `POST /api/load`
+Ленивая загрузка/переключение модели: body `{"model":"qwen3b-int8"}` (или `{}` —
+текущая). Ответ — `status`. В веб-чате кнопки «Выгрузить/Загрузить» — в «Настройках».
+
 ### `POST /v1/chat/completions`
 Тело (подмножество OpenAI): `model`, `messages`, `temperature`, `max_tokens`, `stream`,
 `top_p`, `response_format`, `tools`, `tool_choice`.

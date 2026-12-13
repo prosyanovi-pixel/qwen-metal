@@ -1,24 +1,48 @@
 /**
- * A binary search tree where each node contains a numeric key.
+ * A binary search tree with numeric keys.
  */
-class TreeNode {
-  key: number;
-  left: TreeNode | null = null;
-  right: TreeNode | null = null;
-
-  constructor(key: number) {
-    this.key = key;
-  }
-}
-
 class BinarySearchTree {
-  root: TreeNode | null = null;
+  private root: TreeNode | null = null;
 
   /**
-   * Insert a new key into the tree. Duplicate keys are ignored.
+   * Inserts a value into the tree, ignoring duplicates.
+   * @param key - The numeric key to insert.
    */
   insert(key: number): void {
     this.root = this._insert(this.root, key);
+  }
+
+  /**
+   * Searches for a key in the tree and returns true if found.
+   * @param key - The numeric key to search for.
+   * @returns True if the key is found, false otherwise.
+   */
+  search(key: number): boolean {
+    return this._search(this.root, key) !== null;
+  }
+
+  /**
+   * Deletes a key from the tree.
+   * @param key - The numeric key to delete.
+   */
+  delete(key: number): void {
+    this.root = this._delete(this.root, key);
+  }
+
+  /**
+   * Performs an in-order traversal of the tree and returns the keys in ascending order.
+   * @returns An array of numbers representing the keys in ascending order.
+   */
+  inOrderTraversal(): number[] {
+    return this._inOrderTraversal(this.root) || [];
+  }
+
+  /**
+   * Returns the height of the tree.
+   * @returns The number of nodes on the longest path from the root to a leaf.
+   */
+  height(): number {
+    return this._height(this.root);
   }
 
   private _insert(node: TreeNode | null, key: number): TreeNode {
@@ -33,19 +57,9 @@ class BinarySearchTree {
     return node;
   }
 
-  /**
-   * Search for a key in the tree and return true if found, false otherwise.
-   */
-  search(key: number): boolean {
-    return this._search(this.root, key);
-  }
-
-  private _search(node: TreeNode | null, key: number): boolean {
-    if (node === null) {
-      return false;
-    }
-    if (key === node.key) {
-      return true;
+  private _search(node: TreeNode | null, key: number): TreeNode | null {
+    if (node === null || node.key === key) {
+      return node;
     }
     if (key < node.key) {
       return this._search(node.left, key);
@@ -54,16 +68,9 @@ class BinarySearchTree {
     }
   }
 
-  /**
-   * Delete a key from the tree. Handle leaf, one child, and two children cases.
-   */
-  delete(key: number): void {
-    this.root = this._delete(this.root, key);
-  }
-
   private _delete(node: TreeNode | null, key: number): TreeNode | null {
     if (node === null) {
-      return null;
+      return node;
     }
     if (key < node.key) {
       node.left = this._delete(node.left, key);
@@ -89,35 +96,35 @@ class BinarySearchTree {
     return node;
   }
 
-  /**
-   * Perform an in-order traversal of the tree and return the keys in ascending order.
-   */
-  inOrderTraversal(): number[] {
-    return this._inOrderTraversal(this.root);
-  }
-
   private _inOrderTraversal(node: TreeNode | null): number[] {
-    const result: number[] = [];
-    if (node !== null) {
-      result.push(...this._inOrderTraversal(node.left));
-      result.push(node.key);
-      result.push(...this._inOrderTraversal(node.right));
+    if (node === null) {
+      return [];
     }
-    return result;
-  }
-
-  /**
-   * Calculate the height of the tree. An empty tree has a height of 0.
-   */
-  height(): number {
-    return this._height(this.root);
+    const left = this._inOrderTraversal(node.left);
+    const right = this._inOrderTraversal(node.right);
+    return [...left, node.key, ...right];
   }
 
   private _height(node: TreeNode | null): number {
     if (node === null) {
       return 0;
     }
-    return Math.max(this._height(node.left), this._height(node.right)) + 1;
+    const leftHeight = this._height(node.left);
+    const rightHeight = this._height(node.right);
+    return Math.max(leftHeight, rightHeight) + 1;
+  }
+}
+
+/**
+ * A node in the binary search tree.
+ */
+class TreeNode {
+  key: number;
+  left: TreeNode | null = null;
+  right: TreeNode | null = null;
+
+  constructor(key: number) {
+    this.key = key;
   }
 }
 

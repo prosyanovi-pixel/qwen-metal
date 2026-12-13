@@ -90,6 +90,15 @@ class TestServerIntegration(unittest.TestCase):
         with urllib.request.urlopen(req, timeout=30) as r:
             return r.read()
 
+    def test_unload_and_reload(self):
+        data = self._post("/api/unload", {})
+        self.assertTrue(data["unloaded"])
+        self.assertFalse(data["loaded"])
+        st = json.loads(self._get("/api/status"))
+        self.assertFalse(st["loaded"])
+        data = self._post("/api/load", {})
+        self.assertTrue(data["loaded"])
+
     def test_ui_and_models(self):
         html = self._get("/").decode("utf-8", "ignore")
         self.assertIn("<html", html.lower())

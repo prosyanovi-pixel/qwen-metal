@@ -36,6 +36,8 @@ CLI `qc` и OpenAI‑совместимый HTTP‑сервер. Без обла
 - Батчевый prefill (до `MAXP=512` токенов за проход, с чанкингом).
 - **Split‑K attention** — параллелизм по KV для длинного контекста.
 - **KV‑кэш int8** (`--kv-int8`) — вдвое меньше памяти под KV, помогает на 8K–16K.
+- **Выгрузка модели из VRAM**: `POST /api/unload`, обратно — `POST /api/load`;
+  авто‑выгрузка после простоя — `--idle-unload N`.
 - **Prefix caching** — повторный prefill только для нового хвоста сообщения.
 - **gemm 4×4** (32×32 тайл) — ускорение prefill для int8/int4; int4‑группа настраивается (`group`).
 - CLI `qc`: выбор модели, `/add` файлов, интерактив и one‑shot.
@@ -137,6 +139,8 @@ python3 tools/openai_server.py --model qwen3b-int8 --ctx 4096
 # по сети с токеном
 python3 tools/openai_server.py --model qwen3b-int8 --ctx 4096 \
   --host 0.0.0.0 --api-key <TOKEN>
+# авто-выгрузка после 10 минут без запросов (освобождает VRAM)
+python3 tools/openai_server.py --model qwen3b-int8 --ctx 4096 --idle-unload 600
 ```
 В `titan-crm` («Настройки → ИИ»): `provider=custom`,
 `baseUrl=http://<host>:8787/v1`, `apiKey=<TOKEN>`, `model=qwen3b-int8`.

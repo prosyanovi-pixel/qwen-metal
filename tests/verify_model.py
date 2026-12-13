@@ -20,12 +20,13 @@ FEW = ("Example of the desired style:\n```ts\n/** A simple stack of numbers. */\
 SPEC = ("Specification:\n- Nodes hold a numeric key (number); no separate value.\n"
         "- insert: ignore duplicate keys.\n- search: return boolean.\n"
         "- delete: handle leaf, one child, two children (in-order successor).\n"
-        "- inOrderTraversal: return number[] in ascending order.\n- height: return 0 for an empty tree.\n")
+        "- inOrderTraversal: return number[] in ascending order.\n- height: return the number of nodes on the longest path from root to leaf; empty tree = 0.\n")
 RESTRICT = ("\n- inOrderTraversal must return number[] (not a callback).\n"
             "- insert/search/delete must be recursive and correctly reattach child pointers.\n"
             "- Define `class TreeNode` first; finish the whole class before the closing ``` fence.\n"
             "- Return only TypeScript code; no usage examples and no prose.\n")
-TASK = "Write a TypeScript class for a binary search tree with insert, search, delete, inOrderTraversal, and height methods."
+TASK = ("Write a TypeScript class named BinarySearchTree with insert, search, delete, "
+        "inOrderTraversal, and height methods.")
 PROMPT = FEW + "\n" + TASK + " Follow the same documented style.\n\n" + SPEC + RESTRICT
 
 TEST = r"""
@@ -66,10 +67,22 @@ def evaluate(code, closed, outdir, tag):
 
     runfile = os.path.join(outdir, f"{tag}.run.ts")
     open(runfile, "w").write(code + "\n" + TEST)
-    rb = subprocess.run(["node", runfile], capture_output=True, text=True)
-    line = next((l for l in rb.stdout.splitlines() if l.startswith("TEST")), "")
-    if not line:
-        line = "TEST ERROR | " + (rb.stderr.strip().splitlines()[-1] if rb.stderr.strip() else "no output")
+    # Компилируем в JS: Node type-stripping не поддерживает parameter properties и т.п.
+    jsdir = os.path.join(outdir, f"{tag}.jsdir")
+    os.makedirs(jsdir, exist_ok=True)
+    comp = subprocess.run(["npx", "--yes", "-p", "typescript@5", "tsc",
+                           "--target", "ES2020", "--module", "commonjs",
+                           "--skipLibCheck", "--rootDir", outdir, "--outDir", jsdir, runfile],
+                          capture_output=True, text=True)
+    jsfile = os.path.join(jsdir, os.path.basename(runfile)[:-3] + ".js")
+    if os.path.exists(jsfile):
+        rb = subprocess.run(["node", jsfile], capture_output=True, text=True)
+        line = next((l for l in rb.stdout.splitlines() if l.startswith("TEST")), "")
+        if not line:
+            line = "TEST ERROR | " + (rb.stderr.strip().splitlines()[-1] if rb.stderr.strip() else "no output")
+    else:
+        msg = (comp.stdout + comp.stderr).strip().splitlines()
+        line = "TEST ERROR | tsc emit failed: " + (msg[-1] if msg else "no output")
     open(os.path.join(outdir, f"{tag}.behave.log"), "w").write(line + "\n")
     behave = "PASS" if line.startswith("TEST PASS") else ("FAIL" if line.startswith("TEST FAIL") else "ERROR")
 

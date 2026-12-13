@@ -117,6 +117,13 @@
       <button id="clearkey">Отключить</button>
       <button id="closesettings" style="margin-left:auto">Закрыть</button>
     </div>
+    <hr style="border:0;border-top:1px solid var(--border);margin:14px 0">
+    <div class="muted">Модель в VRAM</div>
+    <div id="modelstatus" class="muted" style="margin-top:6px">…</div>
+    <div class="row">
+      <button id="unloadmodel">Выгрузить</button>
+      <button id="loadmodel">Загрузить</button>
+    </div>
     <div id="setstatus" class="muted" style="margin-top:8px"></div>
   </div>
 </div>
@@ -363,10 +370,29 @@
     $('input').addEventListener('keydown', function(e){ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(); } });
     // settings
     function setSettingsMsg(t){ $('setstatus').textContent=t; }
+    function refreshModelStatus(){
+      fetch('/api/status').then(function(r){ return r.json(); }).then(function(j){
+        $('modelstatus').textContent = (j.loaded ? 'загружена: ' : 'выгружена: ') + (j.model||'—') +
+          (j.idle_unload ? ' · idle-unload ' + j.idle_unload + 'с' : '');
+        $('unloadmodel').disabled = !j.loaded;
+      }).catch(function(){ $('modelstatus').textContent='статус недоступен'; });
+    }
     $('settingsbtn').onclick=function(){
+      refreshModelStatus();
       fetch('/api/settings').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
         .then(function(j){ $('apikey').value=j.api_key||''; setSettingsMsg(j.auth?'Ключ активен':'Ключ не задан — внешний API открыт'); $('settings').style.display='flex'; })
         .catch(function(e){ alert('Настройки: '+e.message); });
+    };
+    $('unloadmodel').onclick=function(){
+      fetch('/api/unload',{method:'POST'}).then(function(r){ return r.json(); })
+        .then(function(j){ setSettingsMsg(j.unloaded?'Модель выгружена из VRAM':'Модель уже выгружена'); refreshModelStatus(); })
+        .catch(function(e){ setSettingsMsg('Ошибка: '+e.message); });
+    };
+    $('loadmodel').onclick=function(){
+      setSettingsMsg('Загрузка модели…');
+      fetch('/api/load',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(function(r){ return r.json(); })
+        .then(function(j){ if(j.error) throw new Error(j.error.message||'error'); setSettingsMsg('Модель загружена'); refreshModelStatus(); })
+        .catch(function(e){ setSettingsMsg('Ошибка: '+e.message); refreshModelStatus(); });
     };
     $('closesettings').onclick=function(){ $('settings').style.display='none'; };
     $('genkey').onclick=function(){

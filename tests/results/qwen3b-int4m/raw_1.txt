@@ -1,7 +1,5 @@
 ```ts
-/**
- * A binary search tree with insert, search, delete, inOrderTraversal, and height methods.
- */
+/** A binary search tree with numeric keys. */
 class TreeNode {
   key: number;
   left: TreeNode | null = null;
@@ -15,29 +13,29 @@ class TreeNode {
 class BinarySearchTree {
   private root: TreeNode | null = null;
 
-  /** Insert a value into the tree. */
+  /** Insert a value, ignoring duplicates. */
   insert(key: number): void {
-    this.root = this._insertRecursive(this.root, key);
+    this.root = this._insert(this.root, key);
   }
 
-  private _insertRecursive(node: TreeNode | null, key: number): TreeNode {
+  private _insert(node: TreeNode | null, key: number): TreeNode {
     if (node === null) {
       return new TreeNode(key);
     }
     if (key < node.key) {
-      node.left = this._insertRecursive(node.left, key);
+      node.left = this._insert(node.left, key);
     } else if (key > node.key) {
-      node.right = this._insertRecursive(node.right, key);
+      node.right = this._insert(node.right, key);
     }
     return node;
   }
 
-  /** Search for a value in the tree. */
+  /** Search for a value. */
   search(key: number): boolean {
-    return this._searchRecursive(this.root, key);
+    return this._search(this.root, key);
   }
 
-  private _searchRecursive(node: TreeNode | null, key: number): boolean {
+  private _search(node: TreeNode | null, key: number): boolean {
     if (node === null) {
       return false;
     }
@@ -45,24 +43,24 @@ class BinarySearchTree {
       return true;
     }
     if (key < node.key) {
-      return this._searchRecursive(node.left, key);
+      return this._search(node.left, key);
     }
-    return this._searchRecursive(node.right, key);
+    return this._search(node.right, key);
   }
 
-  /** Delete a value from the tree. */
+  /** Delete a value. */
   delete(key: number): void {
-    this.root = this._deleteRecursive(this.root, key);
+    this.root = this._delete(this.root, key);
   }
 
-  private _deleteRecursive(node: TreeNode | null, key: number): TreeNode | null {
+  private _delete(node: TreeNode | null, key: number): TreeNode | null {
     if (node === null) {
       return null;
     }
     if (key < node.key) {
-      node.left = this._deleteRecursive(node.left, key);
+      node.left = this._delete(node.left, key);
     } else if (key > node.key) {
-      node.right = this._deleteRecursive(node.right, key);
+      node.right = this._delete(node.right, key);
     } else {
       if (node.left === null) {
         return node.right;
@@ -71,7 +69,7 @@ class BinarySearchTree {
       }
       const successor = this._findMin(node.right);
       node.key = successor.key;
-      node.right = this._deleteRecursive(node.right, successor.key);
+      node.right = this._delete(node.right, successor.key);
     }
     return node;
   }
@@ -83,33 +81,31 @@ class BinarySearchTree {
     return node;
   }
 
-  /** Perform an in-order traversal of the tree and return the keys in ascending order. */
+  /** In-order traversal of the tree. */
   inOrderTraversal(): number[] {
+    return this._inOrderTraversal(this.root);
+  }
+
+  private _inOrderTraversal(node: TreeNode | null): number[] {
     const result: number[] = [];
-    this._inOrderTraversalRecursive(this.root, result);
+    if (node !== null) {
+      result.push(...this._inOrderTraversal(node.left));
+      result.push(node.key);
+      result.push(...this._inOrderTraversal(node.right));
+    }
     return result;
   }
 
-  private _inOrderTraversalRecursive(node: TreeNode | null, result: number[]): void {
-    if (node !== null) {
-      this._inOrderTraversalRecursive(node.left, result);
-      result.push(node.key);
-      this._inOrderTraversalRecursive(node.right, result);
-    }
-  }
-
-  /** Return the height of the tree. */
+  /** Height of the tree. */
   height(): number {
-    return this._heightRecursive(this.root);
+    return this._height(this.root);
   }
 
-  private _heightRecursive(node: TreeNode | null): number {
+  private _height(node: TreeNode | null): number {
     if (node === null) {
       return 0;
     }
-    const leftHeight = this._heightRecursive(node.left);
-    const rightHeight = this._heightRecursive(node.right);
-    return Math.max(leftHeight, rightHeight) + 1;
+    return Math.max(this._height(node.left), this._height(node.right)) + 1;
   }
 }
 ```
