@@ -22,6 +22,17 @@ CLI `qc` и OpenAI‑совместимый HTTP‑сервер. Без обла
 - OpenAI‑совместимый сервер: локально и по сети, Bearer‑авторизация, стриминг.
 - Совместим с `titan-crm` (provider `custom`, RAG «По документам»).
 
+## Установка
+```bash
+./install.sh                         # venv + зависимости + сборка + симлинк qc
+./install.sh --with-model Qwen/Qwen2.5-Coder-1.5B-Instruct --quant int4
+./install.sh --with-model Qwen/Qwen2.5-Coder-3B-Instruct --quant int8 \
+  --cfg config_3b.json --entry qwen3b-int8
+```
+`install.sh` создаёт `.venv`, ставит `requirements.txt`, собирает `bin/engine`,
+(опционально) скачивает модель из HF, экспортирует в `models/` и добавляет запись в
+`models/registry.json`. Веса в git не входят — они генерируются из HF safetensors.
+
 ## Быстрый старт
 ```bash
 ./build.sh                                   # собрать bin/engine (clang++, Metal)
