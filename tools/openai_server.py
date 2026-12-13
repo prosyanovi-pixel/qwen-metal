@@ -254,6 +254,26 @@ class Handler(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
         self.send_response(204); self._cors(); self.end_headers()
 
+    def do_HEAD(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", "0")
+        self._cors()
+        self.end_headers()
+
+    def _unsupported(self, method):
+        print(f"[openai_server] unsupported method {method} {self.path}", file=sys.stderr, flush=True)
+        self._send_json(405, {"error": {"message": f"method {method} not allowed; use POST /v1/chat/completions"}})
+
+    def do_PUT(self):
+        self._unsupported("PUT")
+
+    def do_PATCH(self):
+        self._unsupported("PATCH")
+
+    def do_DELETE(self):
+        self._unsupported("DELETE")
+
     def do_GET(self):
         path = self.path.split("?")[0].rstrip("/")
         if path in ("", "/ui", "/index.html"):
