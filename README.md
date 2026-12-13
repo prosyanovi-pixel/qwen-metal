@@ -1,5 +1,9 @@
 # qwen-coder — локальный инференс Qwen2.5-Coder на Metal
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Metal-blue)
+![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+
 Собственный Metal-движок (Objective-C++/C++) для генерации кода на локальной машине,
 плюс CLI `qc` поверх него. Без облака, без PyTorch в рантайме (только токенизатор).
 
@@ -86,6 +90,15 @@ python3 tests/verify_model.py --model qwen3b-int8 --attempts 2 --temp 0.4
 - Для повседневных мелких/средних задач: **qwen1.5b-int4** (быстро, 0.87 ГБ) или **qwen3b-int8** (качественнее, 3.09 ГБ, ~35 tok/s).
 - **3B-int4** использовать с осторожностью: быстрый, но на сложных задачах обрывается (проблема квантизации, не движка).
 - 7B+ на этом железе невозможны (лимит буфера). Дальнейший рост качества — только смена GPU или CPU-оффлоад (медленно).
+
+## Веса моделей
+Веса (`models/*.bin`) и HF-кэш (`models/hf/`) **в репозиторий не входят** — это гигабайты.
+Сгенерировать из исходных safetensors: `tools/export_model.py`, `tools/export_int8.py`,
+`tools/export_int4.py` (см. выше). Сами модели Qwen2.5-Coder распространяются под **Apache-2.0**.
+
+## Лицензия
+Код проекта — **MIT** (см. `LICENSE`).
+Модели и веса — под лицензией их авторов (Qwen2.5-Coder, Apache-2.0).
 
 ## Ограничения реализации
 - Архитектура движка: Qwen2.5 (SiLU MLP, GQA, RMSNorm, RoPE, bias у qkv). `head_dim` обязан быть 128.
