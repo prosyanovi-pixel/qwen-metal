@@ -68,13 +68,13 @@ UI_HTML = r'''<!doctype html>
   .sugg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;}
   .sugg button{background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:8px 14px;font-size:14px;}
   /* footer */
-  #filesbar{display:none;gap:8px;flex-wrap:wrap;padding:8px 16px 0;}
+  #filesbar{display:none;gap:8px;flex-wrap:wrap;padding:0 0 6px;}
   .chip{background:var(--chip);border-radius:999px;padding:3px 10px;font-size:13px;}
   .chip a{color:var(--muted);text-decoration:none;margin-left:6px;}
-  footer{display:flex;gap:8px;align-items:flex-end;padding:10px 16px 14px;}
+  footer{display:flex;gap:8px;align-items:flex-end;padding:10px 0 14px;}
   #input{flex:1;resize:none;height:48px;max-height:200px;padding:12px 12px;line-height:1.4;}
-  #wrapfooter{max-width:860px;margin:0 auto;width:100%;}
-  #status{color:var(--muted);font-size:12px;padding:0 16px 8px;max-width:860px;margin:0 auto;}
+  #wrapfooter{max-width:860px;margin:0 auto;width:100%;padding:0 16px;box-sizing:border-box;}
+  #status{color:var(--muted);font-size:12px;padding:0 0 6px;}
   /* modal */
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:10;}
   .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;max-width:560px;width:100%;}
@@ -100,8 +100,8 @@ UI_HTML = r'''<!doctype html>
     <div class="spacer"></div>
   </div>
   <div id="log"><div id="loginner"></div></div>
-  <div id="filesbar"></div>
   <div id="wrapfooter">
+    <div id="filesbar"></div>
     <div id="status"></div>
     <div id="ctxinfo" class="muted" style="padding:0 0 6px"></div>
     <footer>
