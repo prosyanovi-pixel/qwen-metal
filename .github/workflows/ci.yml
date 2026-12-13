@@ -33,6 +33,9 @@ jobs:
       - name: Python syntax
         run: python3 -m py_compile tools/*.py tests/*.py
 
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -p 'test_unit_*.py' -v
+
       - name: Shell syntax
         run: |
           bash -n build.sh

@@ -9,9 +9,10 @@
 CLI `qc` и OpenAI‑совместимый HTTP‑сервер. Без облака и без PyTorch в рантайме
 (только токенизатор для подготовки промпта).
 
-- Движок: `src/engine.mm` (MSL‑ядра + host), fp16 / int8 / int4.
+- Движок: `src/engine.mm` (host) + `src/kernels.metal` (MSL‑ядра), fp16 / int8 / int4.
 - CLI: `tools/qc.py` (реестр моделей, файлы в контекст, KV‑кэш).
-- Сервер: `tools/openai_server.py` (`/v1/models`, `/v1/chat/completions`, SSE).
+- Сервер: `tools/openai_server.py` (`/v1/models`, `/v1/chat/completions`, SSE),
+  общая логика — `tools/server_backend.py`, UI — `tools/webui.html`.
 - Проверка качества: `tests/verify_model.py` (генерация → `tsc --strict` → поведение).
 
 ## Зачем этот проект
@@ -79,9 +80,10 @@ python3 tools/openai_server.py --model qwen3b-int8 --ctx 4096   # HTTP :8787
 ## Структура
 ```
 qwen-coder/
-├── src/engine.mm        движок: MSL-ядра + host
+├── src/engine.mm        host: загрузка весов, forward, REPL
+├── src/kernels.metal    Metal-ядра (встраиваются в build/kernels_msl.h)
 ├── bin/engine           собранный бинарник (не в git)
-├── tools/               qc, openai_server, экспорт, REPL, эталон, пути
+├── tools/               qc, server_backend, openai_server, webui, экспорт, REPL, JSON-constrain
 ├── models/              registry.json, config_*.json, manifest*.json (веса .bin — не в git)
 ├── tests/               verify_model.py, results/
 ├── docs/                ARCHITECTURE.md, OPENAI_SERVER.md, BENCHMARKS.md, DEPLOY.md, TITAN_CRM.md
@@ -99,7 +101,7 @@ qwen-coder/
 ```bash
 python3 tools/export_model.py   # 1.5B fp16 -> model_fp16.bin + manifest.json
 python3 tools/export_int8.py    # int8 (по умолчанию 1.5B)
-python3 tools/export_int4.py    # int4 (G=64)
+python3 tools/export_int4.py    # int4 (G=64; --group 32 для 3B/4B)
 # произвольная модель:
 python3 tools/export_int8.py --model-id Qwen/Qwen2.5-Coder-3B-Instruct --tag int8_3b
 python3 tools/export_int4.py --model-id Qwen/Qwen2.5-Coder-3B-Instruct --tag int4_3b
@@ -172,6 +174,14 @@ python3 tests/verify_model.py --model qwen3b-int8 --attempts 2 --temp 0.4
 Метод: генерация BST → `npx tsc --noEmit --strict` → поведенческий тест (node).
 `useful = tsc OK И тест PASS`. Результаты — `tests/results/`.
 Вывод: `qwen1.5b-int8/int4` и `qwen3b-int8` — useful; `qwen3b-int4` — нет (обрыв на сложном коде).
+
+## Тесты
+```bash
+make test-unit              # быстрые unit-тесты (JSON-constrain, tools, extract)
+make test-integration       # движок + HTTP-сервер (нужна qwen1.5b-int8)
+make test                   # engine sanity + unit + integration
+```
+Интеграционные тесты автоматически пропускаются, если нет `bin/engine` или модели.
 
 ## Бенчмарки
 Кратко (Radeon Pro 5300, 4 ГБ): gen ctx≈110 — 1.5B‑int4 ≈ 70 tok/s, 3B‑int8 ≈ 35;

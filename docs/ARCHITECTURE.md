@@ -1,6 +1,7 @@
 # Архитектура движка
 
-`src/engine.mm` — один Objective‑C++ файл: строка `MSL` со всеми Metal‑ядрами и host‑код
+`src/engine.mm` — Objective‑C++ host‑код; Metal‑ядра вынесены в `src/kernels.metal`.
+На сборке `build.sh` генерирует `build/kernels_msl.h` (raw string) и собирает движок с `-Ibuild`.
 на C++/ObjC++. Веса грузятся в **один** `MTLBuffer` (private), MSL компилируется в рантайме
 (`newLibraryWithSource`).
 

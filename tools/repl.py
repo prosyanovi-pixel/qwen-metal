@@ -143,9 +143,23 @@ class Engine:
 
     def close(self):
         try:
-            self._cmd("QUIT")
+            if self.p.poll() is None:
+                self._cmd("QUIT")
         except Exception:
             pass
+        try:
+            self.p.wait(timeout=2)
+        except Exception:
+            try:
+                self.p.kill()
+            except Exception:
+                pass
+        for f in (self.p.stdin, self.p.stdout):
+            try:
+                if f:
+                    f.close()
+            except Exception:
+                pass
 
 
 class SpecEngine:

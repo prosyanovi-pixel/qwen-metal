@@ -13,7 +13,7 @@ MODEL_ID?= Qwen/Qwen2.5-Coder-1.5B-Instruct
 TAG     ?= $(QUANT)_local
 CFG     ?=
 
-.PHONY: help install deps build serve qc export test test-engine verify clean
+.PHONY: help install deps build serve qc export test test-engine test-unit test-integration verify clean
 
 help:
 	@echo "qwen-coder make targets:"
@@ -23,9 +23,11 @@ help:
 	@echo "  make serve [MODEL=.. CTX=.. HOST=.. PORT=.. API_KEY=..]"
 	@echo "  make qc MODEL=.. ARGS='\"запрос\"'"
 	@echo "  make export MODEL_ID=.. QUANT=int4|int8 TAG=.. [CFG=config_3b.json]"
-	@echo "  make test                    # быстрый sanity движка (ARGMAX 358)"
+	@echo "  make test                    # sanity движка + unit + integration"
+	@echo "  make test-unit               # только unit-тесты (без модели)"
+	@echo "  make test-integration        # тесты движка/сервера (нужна модель)"
 	@echo "  make verify MODEL=..         # полная проверка полезности (tsc + поведение)"
-	@echo "  make clean                   # удалить bin/, .venv, __pycache__"
+	@echo "  make clean                   # удалить bin/, build/, .venv, __pycache__"
 
 install:
 	./install.sh
@@ -48,7 +50,13 @@ qc:
 export:
 	$(PY) tools/export_$(QUANT).py --model-id $(MODEL_ID) --tag $(TAG) $(if $(CFG),--cfg $(CFG),)
 
-test: test-engine
+test: test-engine test-unit test-integration
+
+test-unit:
+	$(PY) -m unittest discover -s tests -p 'test_unit_*.py' -v
+
+test-integration:
+	$(PY) -m unittest discover -s tests -p 'test_integration_*.py' -v
 
 test-engine:
 	@if [ ! -f bin/engine ]; then echo "bin/engine отсутствует — запустите 'make build'"; exit 1; fi
@@ -61,4 +69,4 @@ verify:
 	$(PY) tests/verify_model.py --model $(MODEL) --attempts 2 --temp 0.4
 
 clean:
-	rm -rf bin .venv __pycache__ tools/__pycache__ tests/__pycache__ models/.cache
+	rm -rf bin build .venv __pycache__ tools/__pycache__ tests/__pycache__ models/.cache

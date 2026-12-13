@@ -5,6 +5,7 @@ models/*.log
 models/server.json
 models/server.json.tmp
 bin/
+build/
 scratch/
 *.dump
 .cache/
