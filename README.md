@@ -3,6 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Metal-blue)
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+[![CI](https://github.com/prosyanovi-pixel/qwen-metal/actions/workflows/ci.yml/badge.svg)](https://github.com/prosyanovi-pixel/qwen-metal/actions/workflows/ci.yml)
 
 Собственный Metal‑движок (Objective‑C++/C++) для генерации кода на локальной машине,
 CLI `qc` и OpenAI‑совместимый HTTP‑сервер. Без облака и без PyTorch в рантайме
@@ -12,6 +13,22 @@ CLI `qc` и OpenAI‑совместимый HTTP‑сервер. Без обла
 - CLI: `tools/qc.py` (реестр моделей, файлы в контекст, KV‑кэш).
 - Сервер: `tools/openai_server.py` (`/v1/models`, `/v1/chat/completions`, SSE).
 - Проверка качества: `tests/verify_model.py` (генерация → `tsc --strict` → поведение).
+
+## Зачем этот проект
+Локальный помощник по коду на Mac/Metal — без облака, с полным контролем над весами и квантованием.
+
+**Что решает:**
+- **Приватность и офлайн**: промпты, файлы и данные CRM не покидают машину.
+- **Железо с малой памятью**: int4/int8 позволяют запускать 1.5B–3B на 4 ГБ VRAM с приемлемой скоростью.
+- **Интеграция без правок**: OpenAI‑совместимый API → `titan-crm` (чат, RAG «По документам», инсайты).
+- **Длинный контекст**: split‑K attention ускоряет ответы по документам (RAG).
+- **Воспроизводимость и контроль**: свой экспорт весов, манифесты, бенчмарки, тесты полезности.
+- **Обучение и эксперименты**: MSL/Metal, квантизация, тайлинг gemm.
+
+**Чего не решает:**
+- Не замена облачным моделям по качеству; 7B+ и MoE не влезают; нет tool‑calling.
+
+**Кому:** разработчикам/командам на macOS, которым нужен приватный офлайн‑ассистент и/или on‑prem RAG в CRM.
 
 ## Возможности
 - Квантизация: **fp16**, **int8** (per‑row), **int4** (групповая, G=64).
@@ -64,6 +81,7 @@ qwen-coder/
 ├── tests/               verify_model.py, results/
 ├── docs/                ARCHITECTURE.md, OPENAI_SERVER.md, BENCHMARKS.md, DEPLOY.md, TITAN_CRM.md
 ├── examples/            launchd plist, Caddyfile
+├── .github/workflows/   CI (build + syntax checks)
 ├── qc                   лаунчер CLI
 ├── build.sh             сборка движка
 ├── install.sh           установка (venv, deps, build, модель)
