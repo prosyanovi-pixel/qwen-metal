@@ -5,15 +5,30 @@ from transformers import AutoTokenizer
 
 MID = "Qwen/Qwen2.5-Coder-1.5B-Instruct"
 EOS = 151645
-tok = AutoTokenizer.from_pretrained(MID)
+_TOKS = {}
+
+
+def use_tokenizer(model_id=None):
+    """Переключить глобальный токенизатор (Qwen2.5/Qwen3 используют один vocab)."""
+    global tok
+    mid = model_id or MID
+    if mid not in _TOKS:
+        _TOKS[mid] = AutoTokenizer.from_pretrained(mid)
+    tok = _TOKS[mid]
+    return tok
+
+
+tok = use_tokenizer(MID)
 
 
 class Engine:
-    def __init__(self, man, binm, ctx, cfg=None):
+    def __init__(self, man, binm, ctx, cfg=None, kv_int8=False):
         env = dict(os.environ, ENG_DIR=paths.MODELS)
         cmd = [paths.BIN, "--repl", "--man", man, "--bin", binm, "--ctx", str(ctx)]
         if cfg:
             cmd += ["--cfg", cfg]
+        if kv_int8:
+            cmd += ["--kv-int8"]
         self.p = subprocess.Popen(
             cmd,
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1, env=env)
@@ -29,6 +44,13 @@ class Engine:
 
     def reset(self):
         self._cmd("RESET")
+        while True:
+            line = self.p.stdout.readline()
+            if line.startswith("OK") or line.startswith("ERR"):
+                return line.strip()
+
+    def rewind(self, pos):
+        self._cmd(f"REWIND {int(pos)}")
         while True:
             line = self.p.stdout.readline()
             if line.startswith("OK") or line.startswith("ERR"):
@@ -59,6 +81,53 @@ class Engine:
             return self.prefill(ids)
         return self.add(ids)
 
+    def candidates(self, n=256, temp=0.0, topk=0, topp=1.0):
+        """Top-n (id, logit) по текущим логитам, без продвижения состояния."""
+        self._cmd(f"CAND {int(n)} {temp} {int(topk)} {topp}")
+        line = self.p.stdout.readline()
+        if line.startswith("ERR"):
+            raise RuntimeError(line.strip())
+        parts = line.split()
+        # CAND id logit id logit ... ; читаем до ENDC
+        vals = parts[1:]
+        out = []
+        for i in range(0, len(vals) - 1, 2):
+            out.append((int(vals[i]), float(vals[i + 1])))
+        while True:
+            tail = self.p.stdout.readline()
+            if not tail or tail.startswith("ENDC"):
+                break
+        return out
+
+    def push(self, tok_id):
+        self._cmd(f"PUSH {int(tok_id)}")
+        while True:
+            line = self.p.stdout.readline()
+            if line.startswith("OK") or line.startswith("ERR"):
+                return line.strip()
+
+    def verify(self, ids):
+        """Прогнать до KMAX токенов батчем и вернуть argmax для каждой позиции."""
+        if not ids:
+            return []
+        self._cmd("VERIFY " + " ".join(map(str, ids)))
+        preds = {}
+        err = None
+        while True:
+            line = self.p.stdout.readline()
+            if not line:
+                break
+            if line.startswith("ARGMAX "):
+                _, i, t = line.split()
+                preds[int(i)] = int(t)
+            elif line.startswith("ERR"):
+                err = line.strip()
+            elif line.startswith("OK"):
+                break
+        if err and not preds:
+            raise RuntimeError(err)
+        return [preds[i] for i in sorted(preds)]
+
     def gen(self, n, temp, topk, topp, on_tok):
         self._cmd(f"GEN {n} {temp} {topk} {topp}")
         while True:
@@ -77,6 +146,79 @@ class Engine:
             self._cmd("QUIT")
         except Exception:
             pass
+
+
+class SpecEngine:
+    """Speculative decoding: draft генерирует K токенов, target проверяет батчем.
+
+    Greedy-режим (temp<=0). Для temp>0 откатывается к обычной генерации target.
+    """
+
+    def __init__(self, tgt, draft, ctx, k=4):
+        self.tgt = tgt
+        self.draft = draft
+        self.ctx = int(ctx)
+        self.k = max(1, int(k))
+        self.pos = 0
+
+    def reset(self):
+        self.tgt.reset(); self.draft.reset(); self.pos = 0
+
+    def feed(self, ids):
+        if not ids:
+            return
+        self.tgt.feed(ids); self.draft.feed(ids)
+        self.pos += len(ids)
+
+    def rewind(self, pos):
+        self.tgt.rewind(pos); self.draft.rewind(pos)
+        self.pos = int(pos)
+
+    def close(self):
+        try: self.tgt.close()
+        except Exception: pass
+        try: self.draft.close()
+        except Exception: pass
+
+    def gen(self, n, temp, topk, topp, on_tok):
+        if temp > 0:
+            out = []
+            self.tgt.gen(n, temp, topk, topp, lambda t: (out.append(t), on_tok(t)))
+            if out:
+                self.draft.feed(out)
+                self.pos += len(out)
+            return
+        emitted = 0
+        while emitted < n:
+            rem = self.ctx - self.pos
+            K = min(self.k, rem - 1, n - emitted)
+            if K <= 0:
+                break
+            d = []
+            self.draft.gen(K, 0.0, 0, 1.0, d.append)
+            if not d:
+                break
+            pre = self.tgt.candidates(1)[0][0]
+            preds = self.tgt.verify(d)
+            acc = 0
+            while acc < len(d):
+                tp = pre if acc == 0 else preds[acc - 1]
+                if d[acc] == tp:
+                    acc += 1
+                else:
+                    break
+            final = preds[-1] if acc == len(d) else (pre if acc == 0 else preds[acc - 1])
+            for t in d[:acc]:
+                on_tok(t); emitted += 1
+                if t == EOS:
+                    return
+            on_tok(final); emitted += 1
+            base = self.pos
+            self.tgt.rewind(base + acc); self.draft.rewind(base + acc)
+            self.tgt.push(final); self.draft.push(final)
+            self.pos = base + acc + 1
+            if final == EOS:
+                return
 
 
 class Chat:

@@ -17,7 +17,11 @@ python3 tools/openai_server.py --model qwen3b-int8 --ctx 4096 \
 - `--port` (`QC_PORT`, 8787);
 - `--ctx` — размер контекста (для 3B‑int8 рекомендуется **4096**);
 - `--host` (`QC_HOST`, `127.0.0.1`; для сети — `0.0.0.0` или LAN/Tailscale IP);
-- `--api-key` (`QC_API_KEY`) — если задан, требуется `Authorization: Bearer <key>`.
+- `--api-key` (`QC_API_KEY`) — если задан, требуется `Authorization: Bearer <key>`;
+- `--kv-int8` (`QC_KV_INT8=1`) — int8‑кэш KV (экономия VRAM);
+- `--spec` (`QC_SPEC=1`), `--draft` (`QC_DRAFT`, по умолчанию `qwen1.5b-int4`),
+  `--spec-k` (`QC_SPEC_K`, 4) — speculative decoding (экспериментально; на текущих
+  ядрах медленнее обычной генерации, по умолчанию выключен).
 
 ## Эндпоинты
 ### `GET /v1/models`
@@ -35,8 +39,16 @@ Bearer (или same-origin). Body `{"messages":[...]}` →
 `tokens_raw` — полный размер, `tokens_effective` — сколько реально уйдёт после обрезки.
 Удобно для индикатора контекста во внешних клиентах (CRM).
 ### `POST /v1/chat/completions`
-Тело (подмножество OpenAI): `model`, `messages`, `temperature`, `max_tokens`, `stream`, `top_p`.
-`tools`/`response_format` игнорируются (модель не вызывает инструменты).
+Тело (подмножество OpenAI): `model`, `messages`, `temperature`, `max_tokens`, `stream`,
+`top_p`, `response_format`, `tools`, `tool_choice`.
+
+- `response_format: {"type":"json_object"}` — ответ ограничивается синтаксически валидным JSON
+  (constrained decoding по токенам).
+- `response_format: {"type":"json_schema", "json_schema":{"schema":{...}}}` — то же + проверка
+  базовой JSON Schema (type/required/properties/items/enum; при ошибке — ретраи).
+- `tools` + `tool_choice` (`auto`/`required`/`none`/функция) — модель возвращает
+  `message.tool_calls` и `finish_reason: "tool_calls"`. В стриминге tool‑calls отдаются
+  одним чанком, `delta.content` — обычным потоком.
 
 Non‑stream:
 ```json
@@ -45,6 +57,17 @@ Non‑stream:
  "usage":{"prompt_tokens":35,"completion_tokens":2,"total_tokens":37}}
 ```
 Stream (SSE): чанки `chat.completion.chunk` с `delta.content`, финальный `usage`, затем `data: [DONE]`.
+Tool‑calling в стриминге: один чанк с `delta.tool_calls` и `finish_reason: "tool_calls"`.
+
+Пример tool‑calling:
+```bash
+curl -s http://127.0.0.1:8787/v1/chat/completions \
+  -H "Authorization: Bearer <TOKEN>" -H 'Content-Type: application/json' \
+  -d '{"model":"qwen3b-int4m","messages":[{"role":"user","content":"Weather in Paris?"}],
+       "tools":[{"type":"function","function":{"name":"get_weather",
+       "parameters":{"type":"object","properties":{"city":{"type":"string"}}}}}],
+       "tool_choice":"auto","temperature":0}'
+```
 
 ## Веб‑чат
 Классический чат на `http://<host>:8787/` (`/ui`):

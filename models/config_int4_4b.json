@@ -1,0 +1,12 @@
+{
+  "hidden": 2560,
+  "layers": 36,
+  "heads": 32,
+  "kv": 8,
+  "head_dim": 128,
+  "inter": 9728,
+  "vocab": 151936,
+  "eps": 1e-06,
+  "theta": 5000000,
+  "group": 32
+}

@@ -22,11 +22,24 @@
       "bin": "model_int4_3b.bin",
       "config": "config_3b.json"
     },
+    "qwen3b-int4m": {
+      "label": "Qwen2.5-Coder-3B · int4(G=32)+int8 mixed (2.4 ГБ)",
+      "manifest": "manifest_int4m_g32.json",
+      "bin": "model_int4m_g32.bin",
+      "config": "config_int4m_g32.json"
+    },
     "qwen3b-int8": {
       "label": "Qwen2.5-Coder-3B · int8 (3.1 ГБ)",
       "manifest": "manifest_int8_3b.json",
       "bin": "model_int8_3b.bin",
       "config": "config_3b.json"
+    },
+    "qwen3-4b-int4": {
+      "label": "Qwen3-4B-Instruct-2507 · int4(G=32) (2.5 ГБ)",
+      "manifest": "manifest_int4_4b.json",
+      "bin": "model_int4_4b.bin",
+      "config": "config_int4_4b.json",
+      "tokenizer": "Qwen/Qwen3-4B-Instruct-2507"
     }
   }
 }

@@ -1,0 +1,1 @@
+tests/results/qwen3-4b-int4/attempt0.ts(88,17): error TS18047: 'current' is possibly 'null'.

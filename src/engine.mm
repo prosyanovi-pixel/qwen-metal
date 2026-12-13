@@ -552,13 +552,138 @@ kernel void attention_batch(device const half* Q [[buffer(0)]], device const hal
   OUT[qb+lane]=half(a0*inv); OUT[qb+lane+32u]=half(a1*inv);
   OUT[qb+lane+64u]=half(a2*inv); OUT[qb+lane+96u]=half(a3*inv);
 }
+
+kernel void kv_store_i8(device const half* K [[buffer(0)]], device const half* V [[buffer(1)]],
+                        device char* KC [[buffer(2)]], device char* VC [[buffer(3)]],
+                        device float* KCS [[buffer(4)]], device float* VCS [[buffer(5)]],
+                        constant ulong& ko [[buffer(6)]], constant ulong& vo [[buffer(7)]],
+                        constant ulong& kso [[buffer(8)]], constant ulong& vso [[buffer(9)]],
+                        constant uint& pos [[buffer(10)]], constant uint& nKv [[buffer(11)]],
+                        constant uint& hd [[buffer(12)]],
+                        uint kvh [[threadgroup_position_in_grid]], uint lane [[thread_position_in_threadgroup]]) {
+  uint off = kvh * hd;
+  float k0=float(K[off+lane]), k1=float(K[off+lane+32u]), k2=float(K[off+lane+64u]), k3=float(K[off+lane+96u]);
+  float km = simd_max(max(max(fabs(k0),fabs(k1)), max(fabs(k2),fabs(k3))));
+  float ks = (km == 0.0f) ? 1.0f : (km / 127.0f); float iks = 1.0f / ks;
+  ulong dst = (ulong)pos * (nKv * hd) + off;
+  KC[ko + dst + lane] = char(clamp(rint(k0*iks), -127.0f, 127.0f));
+  KC[ko + dst + lane + 32u] = char(clamp(rint(k1*iks), -127.0f, 127.0f));
+  KC[ko + dst + lane + 64u] = char(clamp(rint(k2*iks), -127.0f, 127.0f));
+  KC[ko + dst + lane + 96u] = char(clamp(rint(k3*iks), -127.0f, 127.0f));
+  float v0=float(V[off+lane]), v1=float(V[off+lane+32u]), v2=float(V[off+lane+64u]), v3=float(V[off+lane+96u]);
+  float vm = simd_max(max(max(fabs(v0),fabs(v1)), max(fabs(v2),fabs(v3))));
+  float vs = (vm == 0.0f) ? 1.0f : (vm / 127.0f); float ivs = 1.0f / vs;
+  VC[vo + dst + lane] = char(clamp(rint(v0*ivs), -127.0f, 127.0f));
+  VC[vo + dst + lane + 32u] = char(clamp(rint(v1*ivs), -127.0f, 127.0f));
+  VC[vo + dst + lane + 64u] = char(clamp(rint(v2*ivs), -127.0f, 127.0f));
+  VC[vo + dst + lane + 96u] = char(clamp(rint(v3*ivs), -127.0f, 127.0f));
+  if(lane==0u){ KCS[kso + (ulong)pos*nKv + kvh] = ks; VCS[vso + (ulong)pos*nKv + kvh] = vs; }
+}
+
+kernel void kv_store_batch_i8(device const half* K [[buffer(0)]], device const half* V [[buffer(1)]],
+                              device char* KC [[buffer(2)]], device char* VC [[buffer(3)]],
+                              device float* KCS [[buffer(4)]], device float* VCS [[buffer(5)]],
+                              constant ulong& ko [[buffer(6)]], constant ulong& vo [[buffer(7)]],
+                              constant ulong& kso [[buffer(8)]], constant ulong& vso [[buffer(9)]],
+                              constant uint& p0 [[buffer(10)]], constant uint& nKv [[buffer(11)]],
+                              constant uint& hd [[buffer(12)]],
+                              uint gid [[threadgroup_position_in_grid]], uint lane [[thread_position_in_threadgroup]]) {
+  uint t = gid / nKv; uint kvh = gid % nKv;
+  uint off = gid * hd;
+  float k0=float(K[off+lane]), k1=float(K[off+lane+32u]), k2=float(K[off+lane+64u]), k3=float(K[off+lane+96u]);
+  float km = simd_max(max(max(fabs(k0),fabs(k1)), max(fabs(k2),fabs(k3))));
+  float ks = (km == 0.0f) ? 1.0f : (km / 127.0f); float iks = 1.0f / ks;
+  ulong dst = (ulong)(p0 + t) * (nKv * hd) + kvh * hd;
+  KC[ko + dst + lane] = char(clamp(rint(k0*iks), -127.0f, 127.0f));
+  KC[ko + dst + lane + 32u] = char(clamp(rint(k1*iks), -127.0f, 127.0f));
+  KC[ko + dst + lane + 64u] = char(clamp(rint(k2*iks), -127.0f, 127.0f));
+  KC[ko + dst + lane + 96u] = char(clamp(rint(k3*iks), -127.0f, 127.0f));
+  float v0=float(V[off+lane]), v1=float(V[off+lane+32u]), v2=float(V[off+lane+64u]), v3=float(V[off+lane+96u]);
+  float vm = simd_max(max(max(fabs(v0),fabs(v1)), max(fabs(v2),fabs(v3))));
+  float vs = (vm == 0.0f) ? 1.0f : (vm / 127.0f); float ivs = 1.0f / vs;
+  VC[vo + dst + lane] = char(clamp(rint(v0*ivs), -127.0f, 127.0f));
+  VC[vo + dst + lane + 32u] = char(clamp(rint(v1*ivs), -127.0f, 127.0f));
+  VC[vo + dst + lane + 64u] = char(clamp(rint(v2*ivs), -127.0f, 127.0f));
+  VC[vo + dst + lane + 96u] = char(clamp(rint(v3*ivs), -127.0f, 127.0f));
+  if(lane==0u){ KCS[kso + (ulong)(p0+t)*nKv + kvh] = ks; VCS[vso + (ulong)(p0+t)*nKv + kvh] = vs; }
+}
+
+kernel void attention_split_i8(device const half* Q [[buffer(0)]], device const char* KC [[buffer(1)]],
+                               device const char* VC [[buffer(2)]], device const float* KCS [[buffer(3)]],
+                               device const float* VCS [[buffer(4)]], device float* PART [[buffer(5)]],
+                               device float* PML [[buffer(6)]],
+                               constant uint& nHeads [[buffer(7)]], constant uint& nKv [[buffer(8)]],
+                               constant uint& hd [[buffer(9)]], constant uint& pos [[buffer(10)]],
+                               constant float& scale [[buffer(11)]], constant ulong& ko [[buffer(12)]],
+                               constant ulong& vo [[buffer(13)]], constant ulong& kso [[buffer(14)]],
+                               constant ulong& vso [[buffer(15)]], constant uint& S [[buffer(16)]],
+                               constant uint& chunk [[buffer(17)]],
+                               uint gid [[threadgroup_position_in_grid]], uint lane [[thread_position_in_threadgroup]]) {
+  uint hg = gid / S; uint sp = gid % S;
+  uint group = nHeads / nKv; uint kvh = hg / group; uint qb = hg*hd; uint rowN = nKv*hd;
+  device const char* Kbase = KC + ko + (ulong)kvh*hd;
+  device const char* Vbase = VC + vo + (ulong)kvh*hd;
+  uint t0 = sp*chunk; uint t1 = min(pos+1u, t0+chunk);
+  float m=-INFINITY, l=0.0f; float a0=0,a1=0,a2=0,a3=0;
+  for(uint t=t0;t<t1;t++){
+    device const char* kk = Kbase + (ulong)t*rowN;
+    float ks = KCS[kso + (ulong)t*nKv + kvh];
+    float s = (float(Q[qb+lane])*float(kk[lane]) + float(Q[qb+lane+32u])*float(kk[lane+32u])
+             + float(Q[qb+lane+64u])*float(kk[lane+64u]) + float(Q[qb+lane+96u])*float(kk[lane+96u])) * ks;
+    s = simd_sum(s)*scale;
+    float mn = max(m,s); float eo = exp(m-mn), en = exp(s-mn); l = l*eo + en;
+    device const char* vv = Vbase + (ulong)t*rowN;
+    float vs = VCS[vso + (ulong)t*nKv + kvh] * en;
+    a0=a0*eo+vs*float(vv[lane]); a1=a1*eo+vs*float(vv[lane+32u]);
+    a2=a2*eo+vs*float(vv[lane+64u]); a3=a3*eo+vs*float(vv[lane+96u]);
+    m=mn;
+  }
+  device float* P = PART + (ulong)(hg*S+sp)*hd;
+  P[lane]=a0; P[lane+32u]=a1; P[lane+64u]=a2; P[lane+96u]=a3;
+  if(lane==0u){ PML[(hg*S+sp)*2u]=m; PML[(hg*S+sp)*2u+1u]=l; }
+}
+
+kernel void attention_batch_i8(device const half* Q [[buffer(0)]], device const char* KC [[buffer(1)]],
+                               device const char* VC [[buffer(2)]], device const float* KCS [[buffer(3)]],
+                               device const float* VCS [[buffer(4)]], device half* OUT [[buffer(5)]],
+                               constant uint& nHeads [[buffer(6)]], constant uint& nKv [[buffer(7)]],
+                               constant uint& hd [[buffer(8)]], constant uint& p0 [[buffer(9)]],
+                               constant float& scale [[buffer(10)]], constant ulong& ko [[buffer(11)]],
+                               constant ulong& vo [[buffer(12)]], constant ulong& kso [[buffer(13)]],
+                               constant ulong& vso [[buffer(14)]],
+                               uint hg [[threadgroup_position_in_grid]], uint lane [[thread_position_in_threadgroup]]) {
+  uint i = hg / nHeads; uint h = hg % nHeads;
+  uint group = nHeads/nKv; uint kvh = h/group; uint pos=p0+i;
+  uint qb = i*(nHeads*hd) + h*hd; uint rowN = nKv*hd;
+  device const char* Kbase = KC + ko + (ulong)kvh*hd;
+  device const char* Vbase = VC + vo + (ulong)kvh*hd;
+  float m=-INFINITY, l=0.0f; float a0=0,a1=0,a2=0,a3=0;
+  for(uint t=0;t<=pos;t++){
+    device const char* kk=Kbase+(ulong)t*rowN;
+    float ks = KCS[kso + (ulong)t*nKv + kvh];
+    float s=(float(Q[qb+lane])*float(kk[lane]) + float(Q[qb+lane+32u])*float(kk[lane+32u])
+           + float(Q[qb+lane+64u])*float(kk[lane+64u]) + float(Q[qb+lane+96u])*float(kk[lane+96u])) * ks;
+    s=simd_sum(s)*scale; float mn=max(m,s); float eo=exp(m-mn), en=exp(s-mn); l=l*eo+en;
+    device const char* vv=Vbase+(ulong)t*rowN;
+    float vs = VCS[vso + (ulong)t*nKv + kvh] * en;
+    a0=a0*eo+vs*float(vv[lane]); a1=a1*eo+vs*float(vv[lane+32u]);
+    a2=a2*eo+vs*float(vv[lane+64u]); a3=a3*eo+vs*float(vv[lane+96u]);
+    m=mn;
+  }
+  float inv=1.0f/l;
+  OUT[qb+lane]=half(a0*inv); OUT[qb+lane+32u]=half(a1*inv);
+  OUT[qb+lane+64u]=half(a2*inv); OUT[qb+lane+96u]=half(a3*inv);
+}
 )MSL";
 
 static int HID = 1536, NL = 28, NH = 12, NKV = 2, HD = 128, INTER = 8960, VOCAB = 151936;
 static const int MAXP = 512;
+static const int KMAX = 8;     // максимум токенов в VERIFY (speculative)
 static const uint SMAX = 16;   // максимум сплитов внимания по KV
 static int SPLITS = 16;        // фактический максимум (--splits N; 1 ≈ старое поведение)
 static int GEMM4 = 1;          // --gemm4 (по умолчанию) / --gemm2 для отката
+static int KV_I8 = 0;          // --kv-int8 (квантизация KV-кэша в int8)
+static int GROUP = 64;         // группа int4 (из config: group)
 static float EPS = 1e-6f, THETA = 1e6f;
 static const uint64_t NOBIAS = 0xFFFFFFFFFFFFFFFFull;
 
@@ -601,6 +726,7 @@ int main(int argc, const char** argv){
       else if(a=="--splits") SPLITS=atoi(argv[++i]);
       else if(a=="--gemm4") GEMM4=1;
       else if(a=="--gemm2") GEMM4=0;
+      else if(a=="--kv-int8") KV_I8=1;
       else if(a=="--repl") repl=true;
       else if(a=="--batchprefill") bpre=true;
       else prompt.push_back((uint)atoi(argv[i]));
@@ -629,7 +755,8 @@ int main(int argc, const char** argv){
       HD=gi(@"head_dim",HD); INTER=gi(@"inter",INTER); VOCAB=gi(@"vocab",VOCAB);
       id e=c[@"eps"]; if(e) EPS=[e floatValue];
       id th=c[@"theta"]; if(th) THETA=[th floatValue];
-      printf("CONFIG hidden=%d layers=%d heads=%d kv=%d hd=%d inter=%d vocab=%d\n",HID,NL,NH,NKV,HD,INTER,VOCAB);
+      GROUP=gi(@"group",GROUP);
+      printf("CONFIG hidden=%d layers=%d heads=%d kv=%d hd=%d inter=%d vocab=%d group=%d\n",HID,NL,NH,NKV,HD,INTER,VOCAB,GROUP);
     }
     if(HD!=128){ fprintf(stderr,"only head_dim=128 supported (got %d)\n",HD); return 1; }
     id<MTLDevice> dev=MTLCreateSystemDefaultDevice();
@@ -659,20 +786,24 @@ int main(int argc, const char** argv){
       pEmbedB=P(@"embed_batch_i8"), pRmsB=P(@"rmsnorm_batch"), pGemm=P(@"gemm_i8"),
       pRopeB=P(@"rope_batch"), pKvB=P(@"kv_store_batch"), pAttnB=P(@"attention_batch"),
       pEmbedI4=P(@"embed_i4"), pGemvI4=P(@"gemv_i4"), pEmbedBI4=P(@"embed_batch_i4"), pGemmI4=P(@"gemm_i4"),
-      pAttnS=P(@"attention_split"), pAttnC=P(@"attention_combine"), pGemm4=P(@"gemm_i8_4"), pGemmI4x4=P(@"gemm_i4_4");
+      pAttnS=P(@"attention_split"), pAttnC=P(@"attention_combine"), pGemm4=P(@"gemm_i8_4"), pGemmI4x4=P(@"gemm_i4_4"),
+      pKvI8=P(@"kv_store_i8"), pKvBI8=P(@"kv_store_batch_i8"), pAttnSI8=P(@"attention_split_i8"), pAttnBI8=P(@"attention_batch_i8");
 
     auto mk=[&](size_t bytes){ id<MTLBuffer> b=[dev newBufferWithLength:bytes options:MTLResourceStorageModePrivate]; if(!b){fprintf(stderr,"alloc %zu\n",bytes);exit(1);} return b; };
     auto hb=[&](int n){ return mk((size_t)n*2); };
-    id<MTLBuffer> x=hb(HID), xb=hb(HID), qb=hb(HID), kb=hb(NKV*HD), vb=hb(NKV*HD),
-                  attn=hb(HID), tmp=hb(HID), gate=hb(INTER), up=hb(INTER);
+    id<MTLBuffer> x=hb(HID), xb=hb(HID), qb=hb(NH*HD), kb=hb(NKV*HD), vb=hb(NKV*HD),
+                  attn=hb(NH*HD), tmp=hb(HID), gate=hb(INTER), up=hb(INTER);
     id<MTLBuffer> attnP=mk((size_t)NH*SMAX*HD*4), attnML=mk((size_t)NH*SMAX*2*4);
-    size_t kvbytes=(size_t)NL*ctx*NKV*HD*2;
+    size_t kvbytes=(size_t)NL*ctx*NKV*HD*(KV_I8?1:2);
     id<MTLBuffer> KC=mk(kvbytes), VC=mk(kvbytes);
+    size_t kvsbytes=KV_I8 ? (size_t)NL*ctx*NKV*sizeof(float) : 4;
+    id<MTLBuffer> KCS=mk(kvsbytes), VCS=mk(kvsbytes);
     id<MTLBuffer> logits=[dev newBufferWithLength:(size_t)VOCAB*2 options:MTLResourceStorageModeShared];
+    id<MTLBuffer> logitsK=[dev newBufferWithLength:(size_t)KMAX*VOCAB*2 options:MTLResourceStorageModeShared];
     // batched prefill buffers
-    id<MTLBuffer> Xp=mk((size_t)MAXP*HID*2), XBp=mk((size_t)MAXP*HID*2), Qp=mk((size_t)MAXP*HID*2),
+    id<MTLBuffer> Xp=mk((size_t)MAXP*HID*2), XBp=mk((size_t)MAXP*HID*2), Qp=mk((size_t)MAXP*NH*HD*2),
                   Kp=mk((size_t)MAXP*NKV*HD*2), Vp=mk((size_t)MAXP*NKV*HD*2),
-                  ATTp=mk((size_t)MAXP*HID*2), TMPp=mk((size_t)MAXP*HID*2),
+                  ATTp=mk((size_t)MAXP*NH*HD*2), TMPp=mk((size_t)MAXP*HID*2),
                   GATEp=mk((size_t)MAXP*INTER*2), UPp=mk((size_t)MAXP*INTER*2);
 
     std::string embedName="model.embed_tokens.weight", finalName="model.norm.weight";
@@ -683,28 +814,29 @@ int main(int argc, const char** argv){
     const uint RP=8;
 
     auto linear=[&](id<MTLComputeCommandEncoder> e, const std::string& name, id<MTLBuffer> X, id<MTLBuffer> Y,
-                    uint rows, uint cols, const std::string& bias){
+                    uint rows, uint cols, const std::string& bias,
+                    NSUInteger xoff=0, NSUInteger yoff=0){
       uint64_t wo=offOf(name); std::string dt=dtypeOf(name);
       uint64_t bo=NOBIAS; if(!bias.empty()){ auto it=g_man.find(bias); if(it!=g_man.end()) bo=it->second.off; }
       uint n4=cols/4; uint rp=RP;
       if(dt=="int8"){
         uint64_t so=offOf(name+".scale");
         [e setComputePipelineState:pGemvI8];
-        [e setBuffer:W offset:0 atIndex:0]; [e setBuffer:X offset:0 atIndex:1]; [e setBuffer:Y offset:0 atIndex:2];
+        [e setBuffer:W offset:0 atIndex:0]; [e setBuffer:X offset:xoff atIndex:1]; [e setBuffer:Y offset:yoff atIndex:2];
         uint64_t w=wo,s=so,b=bo;
         [e setBytes:&w length:8 atIndex:3]; [e setBytes:&s length:8 atIndex:4];
         [e setBytes:&n4 length:4 atIndex:5]; [e setBytes:&rp length:4 atIndex:6]; [e setBytes:&b length:8 atIndex:7];
       } else if(dt=="int4"){
         uint64_t so=offOf(name+".scale");
         [e setComputePipelineState:pGemvI4];
-        [e setBuffer:W offset:0 atIndex:0]; [e setBuffer:X offset:0 atIndex:1]; [e setBuffer:Y offset:0 atIndex:2];
-        uint64_t w=wo,s=so,b=bo; uint C=cols; uint G=64;
+        [e setBuffer:W offset:0 atIndex:0]; [e setBuffer:X offset:xoff atIndex:1]; [e setBuffer:Y offset:yoff atIndex:2];
+        uint64_t w=wo,s=so,b=bo; uint C=cols; uint G=(uint)GROUP;
         [e setBytes:&w length:8 atIndex:3]; [e setBytes:&s length:8 atIndex:4];
         [e setBytes:&C length:4 atIndex:5]; [e setBytes:&rp length:4 atIndex:6]; [e setBytes:&b length:8 atIndex:7];
         [e setBytes:&G length:4 atIndex:8];
       } else {
         [e setComputePipelineState:pGemv];
-        [e setBuffer:W offset:0 atIndex:0]; [e setBuffer:X offset:0 atIndex:1]; [e setBuffer:Y offset:0 atIndex:2];
+        [e setBuffer:W offset:0 atIndex:0]; [e setBuffer:X offset:xoff atIndex:1]; [e setBuffer:Y offset:yoff atIndex:2];
         uint64_t w=wo,b=bo;
         [e setBytes:&w length:8 atIndex:3]; [e setBytes:&n4 length:4 atIndex:4];
         [e setBytes:&rp length:4 atIndex:5]; [e setBytes:&b length:8 atIndex:6];
@@ -720,7 +852,7 @@ int main(int argc, const char** argv){
           [e setComputePipelineState:pEmbedI8]; [e setBuffer:W offset:0 atIndex:0]; [e setBuffer:x offset:0 atIndex:1];
           [e setBytes:&o length:8 atIndex:2]; [e setBytes:&so length:8 atIndex:3]; [e setBytes:&N length:4 atIndex:4]; [e setBytes:&tok length:4 atIndex:5];
           [e dispatchThreads:MTLSizeMake(HID,1,1) threadsPerThreadgroup:MTLSizeMake(256,1,1)];
-        } else if(dt=="int4"){ uint64_t o=offOf(embedName), so=offOf(embedName+".scale"); uint N=HID, tok=token, G=64;
+        } else if(dt=="int4"){ uint64_t o=offOf(embedName), so=offOf(embedName+".scale"); uint N=HID, tok=token, G=(uint)GROUP;
           [e setComputePipelineState:pEmbedI4]; [e setBuffer:W offset:0 atIndex:0]; [e setBuffer:x offset:0 atIndex:1];
           [e setBytes:&o length:8 atIndex:2]; [e setBytes:&so length:8 atIndex:3]; [e setBytes:&N length:4 atIndex:4]; [e setBytes:&tok length:4 atIndex:5]; [e setBytes:&G length:4 atIndex:6];
           [e dispatchThreads:MTLSizeMake(HID,1,1) threadsPerThreadgroup:MTLSizeMake(256,1,1)];
@@ -735,32 +867,68 @@ int main(int argc, const char** argv){
           [e setComputePipelineState:pRms]; [e setBuffer:x offset:0 atIndex:0]; [e setBuffer:W offset:0 atIndex:1];
           [e setBuffer:xb offset:0 atIndex:2]; [e setBytes:&o length:8 atIndex:3]; [e setBytes:&N length:4 atIndex:4]; [e setBytes:&eps length:4 atIndex:5];
           [e dispatchThreadgroups:MTLSizeMake(1,1,1) threadsPerThreadgroup:MTLSizeMake(256,1,1)]; }
-        linear(e,p+"self_attn.q_proj.weight", xb,qb,HID,HID, p+"self_attn.q_proj.bias");
+        linear(e,p+"self_attn.q_proj.weight", xb,qb,NH*HD,HID, p+"self_attn.q_proj.bias");
         linear(e,p+"self_attn.k_proj.weight", xb,kb,NKV*HD,HID, p+"self_attn.k_proj.bias");
         linear(e,p+"self_attn.v_proj.weight", xb,vb,NKV*HD,HID, p+"self_attn.v_proj.bias");
+        if(g_man.find(p+"self_attn.q_norm.weight")!=g_man.end()){
+          uint64_t qo=offOf(p+"self_attn.q_norm.weight"), ko=offOf(p+"self_attn.k_norm.weight"); uint N=HD; float eps=EPS;
+          [e setComputePipelineState:pRmsB]; [e setBuffer:qb offset:0 atIndex:0]; [e setBuffer:W offset:0 atIndex:1]; [e setBuffer:qb offset:0 atIndex:2];
+          [e setBytes:&qo length:8 atIndex:3]; [e setBytes:&N length:4 atIndex:4]; [e setBytes:&eps length:4 atIndex:5];
+          [e dispatchThreadgroups:MTLSizeMake(NH,1,1) threadsPerThreadgroup:MTLSizeMake(256,1,1)];
+          [e setComputePipelineState:pRmsB]; [e setBuffer:kb offset:0 atIndex:0]; [e setBuffer:W offset:0 atIndex:1]; [e setBuffer:kb offset:0 atIndex:2];
+          [e setBytes:&ko length:8 atIndex:3]; [e setBytes:&N length:4 atIndex:4]; [e setBytes:&eps length:4 atIndex:5];
+          [e dispatchThreadgroups:MTLSizeMake(NKV,1,1) threadsPerThreadgroup:MTLSizeMake(256,1,1)];
+        }
         { uint nh=NH, hd=HD; [e setComputePipelineState:pRope]; [e setBuffer:qb offset:0 atIndex:0];
           [e setBytes:cs length:sizeof(cs) atIndex:1]; [e setBytes:&nh length:4 atIndex:2]; [e setBytes:&hd length:4 atIndex:3];
           [e dispatchThreads:MTLSizeMake(NH*(HD/2),1,1) threadsPerThreadgroup:MTLSizeMake(256,1,1)]; }
         { uint nh=NKV, hd=HD; [e setComputePipelineState:pRope]; [e setBuffer:kb offset:0 atIndex:0];
           [e setBytes:cs length:sizeof(cs) atIndex:1]; [e setBytes:&nh length:4 atIndex:2]; [e setBytes:&hd length:4 atIndex:3];
           [e dispatchThreads:MTLSizeMake(NKV*(HD/2),1,1) threadsPerThreadgroup:MTLSizeMake(256,1,1)]; }
-        { uint64_t ko=(uint64_t)l*ctx*NKV*HD*2, vo=(uint64_t)l*ctx*NKV*HD*2, N=NKV*HD; uint pp=pos;
-          [e setComputePipelineState:pKv]; [e setBuffer:kb offset:0 atIndex:0]; [e setBuffer:vb offset:0 atIndex:1];
+        if(KV_I8){
+          uint64_t ko=(uint64_t)l*ctx*NKV*HD, vo=(uint64_t)l*ctx*NKV*HD;
+          uint64_t kso=(uint64_t)l*ctx*NKV, vso=(uint64_t)l*ctx*NKV;
+          uint pp=pos, nkv=NKV, hd=HD;
+          [e setComputePipelineState:pKvI8]; [e setBuffer:kb offset:0 atIndex:0]; [e setBuffer:vb offset:0 atIndex:1];
           [e setBuffer:KC offset:0 atIndex:2]; [e setBuffer:VC offset:0 atIndex:3];
-          [e setBytes:&ko length:8 atIndex:4]; [e setBytes:&vo length:8 atIndex:5]; [e setBytes:&pp length:4 atIndex:6]; [e setBytes:&N length:4 atIndex:7];
-          [e dispatchThreads:MTLSizeMake(N,1,1) threadsPerThreadgroup:MTLSizeMake(256,1,1)]; }
-        { uint64_t ko=(uint64_t)l*ctx*NKV*HD*2, vo=(uint64_t)l*ctx*NKV*HD*2; uint nh=NH,nkv=NKV,hd=HD,pp=pos; float sc=scale;
+          [e setBuffer:KCS offset:0 atIndex:4]; [e setBuffer:VCS offset:0 atIndex:5];
+          [e setBytes:&ko length:8 atIndex:6]; [e setBytes:&vo length:8 atIndex:7];
+          [e setBytes:&kso length:8 atIndex:8]; [e setBytes:&vso length:8 atIndex:9];
+          [e setBytes:&pp length:4 atIndex:10]; [e setBytes:&nkv length:4 atIndex:11]; [e setBytes:&hd length:4 atIndex:12];
+          [e dispatchThreadgroups:MTLSizeMake(NKV,1,1) threadsPerThreadgroup:MTLSizeMake(32,1,1)];
+          uint nh=NH; float sc=scale;
           uint S = (pp+1u + 255u)/256u; if(S<1u)S=1u; if(S>(uint)SPLITS)S=(uint)SPLITS; uint chunk=(pp+1u + S - 1u)/S;
-          [e setComputePipelineState:pAttnS]; [e setBuffer:qb offset:0 atIndex:0]; [e setBuffer:KC offset:0 atIndex:1];
-          [e setBuffer:VC offset:0 atIndex:2]; [e setBuffer:attnP offset:0 atIndex:3]; [e setBuffer:attnML offset:0 atIndex:4];
-          [e setBytes:&nh length:4 atIndex:5]; [e setBytes:&nkv length:4 atIndex:6]; [e setBytes:&hd length:4 atIndex:7];
-          [e setBytes:&pp length:4 atIndex:8]; [e setBytes:&sc length:4 atIndex:9]; [e setBytes:&ko length:8 atIndex:10]; [e setBytes:&vo length:8 atIndex:11];
-          [e setBytes:&S length:4 atIndex:12]; [e setBytes:&chunk length:4 atIndex:13];
+          [e setComputePipelineState:pAttnSI8]; [e setBuffer:qb offset:0 atIndex:0]; [e setBuffer:KC offset:0 atIndex:1];
+          [e setBuffer:VC offset:0 atIndex:2]; [e setBuffer:KCS offset:0 atIndex:3]; [e setBuffer:VCS offset:0 atIndex:4];
+          [e setBuffer:attnP offset:0 atIndex:5]; [e setBuffer:attnML offset:0 atIndex:6];
+          [e setBytes:&nh length:4 atIndex:7]; [e setBytes:&nkv length:4 atIndex:8]; [e setBytes:&hd length:4 atIndex:9];
+          [e setBytes:&pp length:4 atIndex:10]; [e setBytes:&sc length:4 atIndex:11];
+          [e setBytes:&ko length:8 atIndex:12]; [e setBytes:&vo length:8 atIndex:13];
+          [e setBytes:&kso length:8 atIndex:14]; [e setBytes:&vso length:8 atIndex:15];
+          [e setBytes:&S length:4 atIndex:16]; [e setBytes:&chunk length:4 atIndex:17];
           [e dispatchThreadgroups:MTLSizeMake(NH*S,1,1) threadsPerThreadgroup:MTLSizeMake(32,1,1)];
           [e setComputePipelineState:pAttnC]; [e setBuffer:attnP offset:0 atIndex:0]; [e setBuffer:attnML offset:0 atIndex:1];
           [e setBuffer:attn offset:0 atIndex:2]; [e setBytes:&hd length:4 atIndex:3]; [e setBytes:&S length:4 atIndex:4];
-          [e dispatchThreadgroups:MTLSizeMake(NH,1,1) threadsPerThreadgroup:MTLSizeMake(32,1,1)]; }
-        linear(e,p+"self_attn.o_proj.weight", attn,tmp,HID,HID, "");
+          [e dispatchThreadgroups:MTLSizeMake(NH,1,1) threadsPerThreadgroup:MTLSizeMake(32,1,1)];
+        } else {
+          { uint64_t ko=(uint64_t)l*ctx*NKV*HD*2, vo=(uint64_t)l*ctx*NKV*HD*2, N=NKV*HD; uint pp=pos;
+            [e setComputePipelineState:pKv]; [e setBuffer:kb offset:0 atIndex:0]; [e setBuffer:vb offset:0 atIndex:1];
+            [e setBuffer:KC offset:0 atIndex:2]; [e setBuffer:VC offset:0 atIndex:3];
+            [e setBytes:&ko length:8 atIndex:4]; [e setBytes:&vo length:8 atIndex:5]; [e setBytes:&pp length:4 atIndex:6]; [e setBytes:&N length:4 atIndex:7];
+            [e dispatchThreads:MTLSizeMake(N,1,1) threadsPerThreadgroup:MTLSizeMake(256,1,1)]; }
+          { uint64_t ko=(uint64_t)l*ctx*NKV*HD*2, vo=(uint64_t)l*ctx*NKV*HD*2; uint nh=NH,nkv=NKV,hd=HD,pp=pos; float sc=scale;
+            uint S = (pp+1u + 255u)/256u; if(S<1u)S=1u; if(S>(uint)SPLITS)S=(uint)SPLITS; uint chunk=(pp+1u + S - 1u)/S;
+            [e setComputePipelineState:pAttnS]; [e setBuffer:qb offset:0 atIndex:0]; [e setBuffer:KC offset:0 atIndex:1];
+            [e setBuffer:VC offset:0 atIndex:2]; [e setBuffer:attnP offset:0 atIndex:3]; [e setBuffer:attnML offset:0 atIndex:4];
+            [e setBytes:&nh length:4 atIndex:5]; [e setBytes:&nkv length:4 atIndex:6]; [e setBytes:&hd length:4 atIndex:7];
+            [e setBytes:&pp length:4 atIndex:8]; [e setBytes:&sc length:4 atIndex:9]; [e setBytes:&ko length:8 atIndex:10]; [e setBytes:&vo length:8 atIndex:11];
+            [e setBytes:&S length:4 atIndex:12]; [e setBytes:&chunk length:4 atIndex:13];
+            [e dispatchThreadgroups:MTLSizeMake(NH*S,1,1) threadsPerThreadgroup:MTLSizeMake(32,1,1)];
+            [e setComputePipelineState:pAttnC]; [e setBuffer:attnP offset:0 atIndex:0]; [e setBuffer:attnML offset:0 atIndex:1];
+            [e setBuffer:attn offset:0 atIndex:2]; [e setBytes:&hd length:4 atIndex:3]; [e setBytes:&S length:4 atIndex:4];
+            [e dispatchThreadgroups:MTLSizeMake(NH,1,1) threadsPerThreadgroup:MTLSizeMake(32,1,1)]; }
+        }
+        linear(e,p+"self_attn.o_proj.weight", attn,tmp,HID,NH*HD, "");
         { uint N=HID; [e setComputePipelineState:pAdd]; [e setBuffer:x offset:0 atIndex:0]; [e setBuffer:tmp offset:0 atIndex:1];
           [e setBytes:&N length:4 atIndex:2]; [e dispatchThreads:MTLSizeMake(HID,1,1) threadsPerThreadgroup:MTLSizeMake(256,1,1)]; }
         { uint64_t o=offOf(p+"post_attention_layernorm.weight"); uint N=HID; float eps=EPS;
@@ -783,12 +951,12 @@ int main(int argc, const char** argv){
       [e endEncoding]; [cb commit]; [cb waitUntilCompleted];
     };
 
-    auto prefillBatch=[&](const std::vector<uint>& toks, uint p0)->bool{
+    auto prefillBatch=[&](const std::vector<uint>& toks, uint p0, bool verify=false)->bool{
       std::string edt=dtypeOf(embedName);
       if(edt!="int8" && edt!="int4") return false;
       uint P=(uint)toks.size(); if(P==0 || P>(uint)MAXP) return false;
       id<MTLCommandBuffer> cb=[q commandBuffer]; id<MTLComputeCommandEncoder> e=[cb computeCommandEncoder];
-      if(edt=="int4"){ uint64_t o=offOf(embedName), so=offOf(embedName+".scale"); uint N=HID, Pn=P, G=64;
+      if(edt=="int4"){ uint64_t o=offOf(embedName), so=offOf(embedName+".scale"); uint N=HID, Pn=P, G=(uint)GROUP;
         [e setComputePipelineState:pEmbedBI4]; [e setBuffer:W offset:0 atIndex:0]; [e setBuffer:Xp offset:0 atIndex:1];
         [e setBytes:&o length:8 atIndex:2]; [e setBytes:&so length:8 atIndex:3];
         [e setBytes:&N length:4 atIndex:4]; [e setBytes:&Pn length:4 atIndex:5]; [e setBytes:toks.data() length:(NSUInteger)P*4 atIndex:6]; [e setBytes:&G length:4 atIndex:7];
@@ -804,7 +972,7 @@ int main(int argc, const char** argv){
         uint Pn=P; std::string gdt=dtypeOf(name);
         bool use4 = (GEMM4 != 0);
         if(gdt=="int4"){
-          uint G=64;
+          uint G=(uint)GROUP;
           [e setComputePipelineState:(use4 ? pGemmI4x4 : pGemmI4)]; [e setBuffer:W offset:0 atIndex:0]; [e setBuffer:X offset:0 atIndex:1]; [e setBuffer:Y offset:0 atIndex:2];
           [e setBytes:&wo length:8 atIndex:3]; [e setBytes:&so length:8 atIndex:4]; [e setBytes:&bo length:8 atIndex:5];
           [e setBytes:&Pn length:4 atIndex:6]; [e setBytes:&R length:4 atIndex:7]; [e setBytes:&C length:4 atIndex:8]; [e setBytes:&G length:4 atIndex:9];
@@ -822,9 +990,18 @@ int main(int argc, const char** argv){
           [e setComputePipelineState:pRmsB]; [e setBuffer:Xp offset:0 atIndex:0]; [e setBuffer:W offset:0 atIndex:1]; [e setBuffer:XBp offset:0 atIndex:2];
           [e setBytes:&o length:8 atIndex:3]; [e setBytes:&N length:4 atIndex:4]; [e setBytes:&eps length:4 atIndex:5];
           [e dispatchThreadgroups:MTLSizeMake(P,1,1) threadsPerThreadgroup:MTLSizeMake(256,1,1)]; }
-        gemm(pp+"self_attn.q_proj.weight", XBp, Qp, HID, HID, pp+"self_attn.q_proj.bias");
+        gemm(pp+"self_attn.q_proj.weight", XBp, Qp, NH*HD, HID, pp+"self_attn.q_proj.bias");
         gemm(pp+"self_attn.k_proj.weight", XBp, Kp, NKV*HD, HID, pp+"self_attn.k_proj.bias");
         gemm(pp+"self_attn.v_proj.weight", XBp, Vp, NKV*HD, HID, pp+"self_attn.v_proj.bias");
+        if(g_man.find(pp+"self_attn.q_norm.weight")!=g_man.end()){
+          uint64_t qo=offOf(pp+"self_attn.q_norm.weight"), ko=offOf(pp+"self_attn.k_norm.weight"); uint N=HD; float eps=EPS;
+          [e setComputePipelineState:pRmsB]; [e setBuffer:Qp offset:0 atIndex:0]; [e setBuffer:W offset:0 atIndex:1]; [e setBuffer:Qp offset:0 atIndex:2];
+          [e setBytes:&qo length:8 atIndex:3]; [e setBytes:&N length:4 atIndex:4]; [e setBytes:&eps length:4 atIndex:5];
+          [e dispatchThreadgroups:MTLSizeMake((NSUInteger)P*NH,1,1) threadsPerThreadgroup:MTLSizeMake(256,1,1)];
+          [e setComputePipelineState:pRmsB]; [e setBuffer:Kp offset:0 atIndex:0]; [e setBuffer:W offset:0 atIndex:1]; [e setBuffer:Kp offset:0 atIndex:2];
+          [e setBytes:&ko length:8 atIndex:3]; [e setBytes:&N length:4 atIndex:4]; [e setBytes:&eps length:4 atIndex:5];
+          [e dispatchThreadgroups:MTLSizeMake((NSUInteger)P*NKV,1,1) threadsPerThreadgroup:MTLSizeMake(256,1,1)];
+        }
         { uint nh=NH, hd=HD, q0=p0;
           [e setComputePipelineState:pRopeB]; [e setBuffer:Qp offset:0 atIndex:0]; [e setBytes:invf length:sizeof(invf) atIndex:1];
           [e setBytes:&nh length:4 atIndex:2]; [e setBytes:&hd length:4 atIndex:3]; [e setBytes:&q0 length:4 atIndex:4];
@@ -833,19 +1010,40 @@ int main(int argc, const char** argv){
           [e setComputePipelineState:pRopeB]; [e setBuffer:Kp offset:0 atIndex:0]; [e setBytes:invf length:sizeof(invf) atIndex:1];
           [e setBytes:&nh length:4 atIndex:2]; [e setBytes:&hd length:4 atIndex:3]; [e setBytes:&q0 length:4 atIndex:4];
           [e dispatchThreads:MTLSizeMake((NSUInteger)P*NKV*(HD/2),1,1) threadsPerThreadgroup:MTLSizeMake(256,1,1)]; }
-        { uint64_t ko=(uint64_t)l*ctx*NKV*HD*2, vo=(uint64_t)l*ctx*NKV*HD*2; uint q0=p0, N=NKV*HD, Pn=P;
-          [e setComputePipelineState:pKvB]; [e setBuffer:Kp offset:0 atIndex:0]; [e setBuffer:Vp offset:0 atIndex:1];
+        if(KV_I8){
+          uint64_t ko=(uint64_t)l*ctx*NKV*HD, vo=(uint64_t)l*ctx*NKV*HD;
+          uint64_t kso=(uint64_t)l*ctx*NKV, vso=(uint64_t)l*ctx*NKV;
+          uint q0=p0, nkv=NKV, hd=HD, nh=NH; float sc=scale;
+          [e setComputePipelineState:pKvBI8]; [e setBuffer:Kp offset:0 atIndex:0]; [e setBuffer:Vp offset:0 atIndex:1];
           [e setBuffer:KC offset:0 atIndex:2]; [e setBuffer:VC offset:0 atIndex:3];
-          [e setBytes:&ko length:8 atIndex:4]; [e setBytes:&vo length:8 atIndex:5]; [e setBytes:&q0 length:4 atIndex:6];
-          [e setBytes:&N length:4 atIndex:7]; [e setBytes:&Pn length:4 atIndex:8];
-          [e dispatchThreads:MTLSizeMake((NSUInteger)P*N,1,1) threadsPerThreadgroup:MTLSizeMake(256,1,1)]; }
-        { uint64_t ko=(uint64_t)l*ctx*NKV*HD*2, vo=(uint64_t)l*ctx*NKV*HD*2; uint nh=NH,nkv=NKV,hd=HD,q0=p0; float sc=scale;
-          [e setComputePipelineState:pAttnB]; [e setBuffer:Qp offset:0 atIndex:0]; [e setBuffer:KC offset:0 atIndex:1];
-          [e setBuffer:VC offset:0 atIndex:2]; [e setBuffer:ATTp offset:0 atIndex:3];
-          [e setBytes:&nh length:4 atIndex:4]; [e setBytes:&nkv length:4 atIndex:5]; [e setBytes:&hd length:4 atIndex:6];
-          [e setBytes:&q0 length:4 atIndex:7]; [e setBytes:&sc length:4 atIndex:8]; [e setBytes:&ko length:8 atIndex:9]; [e setBytes:&vo length:8 atIndex:10];
-          [e dispatchThreadgroups:MTLSizeMake((NSUInteger)P*NH,1,1) threadsPerThreadgroup:MTLSizeMake(32,1,1)]; }
-        gemm(pp+"self_attn.o_proj.weight", ATTp, TMPp, HID, HID, "");
+          [e setBuffer:KCS offset:0 atIndex:4]; [e setBuffer:VCS offset:0 atIndex:5];
+          [e setBytes:&ko length:8 atIndex:6]; [e setBytes:&vo length:8 atIndex:7];
+          [e setBytes:&kso length:8 atIndex:8]; [e setBytes:&vso length:8 atIndex:9];
+          [e setBytes:&q0 length:4 atIndex:10]; [e setBytes:&nkv length:4 atIndex:11]; [e setBytes:&hd length:4 atIndex:12];
+          [e dispatchThreadgroups:MTLSizeMake((NSUInteger)P*NKV,1,1) threadsPerThreadgroup:MTLSizeMake(32,1,1)];
+          [e setComputePipelineState:pAttnBI8]; [e setBuffer:Qp offset:0 atIndex:0]; [e setBuffer:KC offset:0 atIndex:1];
+          [e setBuffer:VC offset:0 atIndex:2]; [e setBuffer:KCS offset:0 atIndex:3]; [e setBuffer:VCS offset:0 atIndex:4];
+          [e setBuffer:ATTp offset:0 atIndex:5];
+          [e setBytes:&nh length:4 atIndex:6]; [e setBytes:&nkv length:4 atIndex:7]; [e setBytes:&hd length:4 atIndex:8];
+          [e setBytes:&q0 length:4 atIndex:9]; [e setBytes:&sc length:4 atIndex:10];
+          [e setBytes:&ko length:8 atIndex:11]; [e setBytes:&vo length:8 atIndex:12];
+          [e setBytes:&kso length:8 atIndex:13]; [e setBytes:&vso length:8 atIndex:14];
+          [e dispatchThreadgroups:MTLSizeMake((NSUInteger)P*NH,1,1) threadsPerThreadgroup:MTLSizeMake(32,1,1)];
+        } else {
+          { uint64_t ko=(uint64_t)l*ctx*NKV*HD*2, vo=(uint64_t)l*ctx*NKV*HD*2; uint q0=p0, N=NKV*HD, Pn=P;
+            [e setComputePipelineState:pKvB]; [e setBuffer:Kp offset:0 atIndex:0]; [e setBuffer:Vp offset:0 atIndex:1];
+            [e setBuffer:KC offset:0 atIndex:2]; [e setBuffer:VC offset:0 atIndex:3];
+            [e setBytes:&ko length:8 atIndex:4]; [e setBytes:&vo length:8 atIndex:5]; [e setBytes:&q0 length:4 atIndex:6];
+            [e setBytes:&N length:4 atIndex:7]; [e setBytes:&Pn length:4 atIndex:8];
+            [e dispatchThreads:MTLSizeMake((NSUInteger)P*N,1,1) threadsPerThreadgroup:MTLSizeMake(256,1,1)]; }
+          { uint64_t ko=(uint64_t)l*ctx*NKV*HD*2, vo=(uint64_t)l*ctx*NKV*HD*2; uint nh=NH,nkv=NKV,hd=HD,q0=p0; float sc=scale;
+            [e setComputePipelineState:pAttnB]; [e setBuffer:Qp offset:0 atIndex:0]; [e setBuffer:KC offset:0 atIndex:1];
+            [e setBuffer:VC offset:0 atIndex:2]; [e setBuffer:ATTp offset:0 atIndex:3];
+            [e setBytes:&nh length:4 atIndex:4]; [e setBytes:&nkv length:4 atIndex:5]; [e setBytes:&hd length:4 atIndex:6];
+            [e setBytes:&q0 length:4 atIndex:7]; [e setBytes:&sc length:4 atIndex:8]; [e setBytes:&ko length:8 atIndex:9]; [e setBytes:&vo length:8 atIndex:10];
+            [e dispatchThreadgroups:MTLSizeMake((NSUInteger)P*NH,1,1) threadsPerThreadgroup:MTLSizeMake(32,1,1)]; }
+        }
+        gemm(pp+"self_attn.o_proj.weight", ATTp, TMPp, HID, NH*HD, "");
         { uint N=P*HID; [e setComputePipelineState:pAdd]; [e setBuffer:Xp offset:0 atIndex:0]; [e setBuffer:TMPp offset:0 atIndex:1];
           [e setBytes:&N length:4 atIndex:2]; [e dispatchThreads:MTLSizeMake((NSUInteger)N,1,1) threadsPerThreadgroup:MTLSizeMake(256,1,1)]; }
         { uint64_t o=offOf(pp+"post_attention_layernorm.weight"); uint N=HID; float eps=EPS;
@@ -864,19 +1062,14 @@ int main(int argc, const char** argv){
         [e setComputePipelineState:pRmsB]; [e setBuffer:Xp offset:0 atIndex:0]; [e setBuffer:W offset:0 atIndex:1]; [e setBuffer:XBp offset:0 atIndex:2];
         [e setBytes:&o length:8 atIndex:3]; [e setBytes:&N length:4 atIndex:4]; [e setBytes:&eps length:4 atIndex:5];
         [e dispatchThreadgroups:MTLSizeMake(P,1,1) threadsPerThreadgroup:MTLSizeMake(256,1,1)]; }
-      std::string ldt=dtypeOf(logitsName);
-      if(ldt=="int4"){ uint64_t wo=offOf(logitsName), so=offOf(logitsName+".scale"), bo=NOBIAS; uint C=HID, rp=RP, G=64;
-        [e setComputePipelineState:pGemvI4]; [e setBuffer:W offset:0 atIndex:0];
-        [e setBuffer:XBp offset:(NSUInteger)((size_t)(P-1)*HID*2) atIndex:1]; [e setBuffer:logits offset:0 atIndex:2];
-        [e setBytes:&wo length:8 atIndex:3]; [e setBytes:&so length:8 atIndex:4];
-        [e setBytes:&C length:4 atIndex:5]; [e setBytes:&rp length:4 atIndex:6]; [e setBytes:&bo length:8 atIndex:7]; [e setBytes:&G length:4 atIndex:8];
-        [e dispatchThreadgroups:MTLSizeMake(VOCAB/rp,1,1) threadsPerThreadgroup:MTLSizeMake(32*rp,1,1)]; }
-      else { uint64_t wo=offOf(logitsName), so=offOf(logitsName+".scale"), bo=NOBIAS; uint n4=HID/4, rp=RP;
-        [e setComputePipelineState:pGemvI8]; [e setBuffer:W offset:0 atIndex:0];
-        [e setBuffer:XBp offset:(NSUInteger)((size_t)(P-1)*HID*2) atIndex:1]; [e setBuffer:logits offset:0 atIndex:2];
-        [e setBytes:&wo length:8 atIndex:3]; [e setBytes:&so length:8 atIndex:4];
-        [e setBytes:&n4 length:4 atIndex:5]; [e setBytes:&rp length:4 atIndex:6]; [e setBytes:&bo length:8 atIndex:7];
-        [e dispatchThreadgroups:MTLSizeMake(VOCAB/rp,1,1) threadsPerThreadgroup:MTLSizeMake(32*rp,1,1)]; }
+      if(verify){
+        for(uint i=0;i<P;i++)
+          linear(e, logitsName, XBp, logitsK, VOCAB, HID, "",
+                 (NSUInteger)((size_t)i*HID*2), (NSUInteger)((size_t)i*VOCAB*2));
+      } else {
+        linear(e, logitsName, XBp, logits, VOCAB, HID, "",
+               (NSUInteger)((size_t)(P-1)*HID*2), 0);
+      }
       [e endEncoding]; [cb commit]; [cb waitUntilCompleted];
       return true;
     };
@@ -902,6 +1095,40 @@ int main(int argc, const char** argv){
             idx+=take;
           }
           printf("OK %u\n", rpos);
+        } else if(cmd=="VERIFY"){
+          std::vector<uint> ts; uint x; while(ss>>x) ts.push_back(x);
+          if(ts.empty() || ts.size()>(size_t)KMAX){ printf("ERR size\n"); }
+          else {
+            uint P=(uint)ts.size();
+            if(rpos+P>(uint)ctx){ printf("ERR ctx\n"); }
+            else {
+              bool ok=prefillBatch(ts,rpos,true);
+              if(ok){
+                rpos+=P; _Float16* lk=(_Float16*)[logitsK contents];
+                for(uint i=0;i<P;i++){ int bi=0; float bv=-1e30f; _Float16* row=lk+(size_t)i*VOCAB;
+                  for(int j=0;j<VOCAB;j++){ float v=(float)row[j]; if(v>bv){bv=v;bi=j;} } printf("ARGMAX %u %d\n",i,bi); }
+              } else {
+                for(uint i=0;i<P;i++){ if(rpos>=(uint)ctx){ printf("ERR ctx\n"); break; }
+                  forward(ts[i],rpos,true); rpos++; _Float16* lg=(_Float16*)[logits contents];
+                  int bi=0; float bv=-1e30f; for(int j=0;j<VOCAB;j++){ float v=(float)lg[j]; if(v>bv){bv=v;bi=j;} }
+                  printf("ARGMAX %u %d\n",i,bi); }
+              }
+              printf("OK %u\n", rpos);
+            }
+          }
+        } else if(cmd=="CAND"){
+          int n=0; float T=0.0f; int k=0; float pp=1.0f; ss>>n>>T>>k>>pp;
+          if(n<1)n=1; if(n>VOCAB)n=VOCAB;
+          _Float16* lg=(_Float16*)[logits contents];
+          std::vector<int> idx(VOCAB); for(int i=0;i<VOCAB;i++) idx[i]=i;
+          std::partial_sort(idx.begin(), idx.begin()+n, idx.end(), [&](int a,int b){ return (float)lg[a]>(float)lg[b]; });
+          printf("CAND");
+          for(int i=0;i<n;i++) printf(" %d %.6f", idx[i], (double)(float)lg[idx[i]]);
+          printf("\nENDC\n");
+        } else if(cmd=="PUSH"){
+          uint t=0; ss>>t;
+          if(rpos>=(uint)ctx){ printf("ERR ctx\n"); }
+          else { forward(t,rpos,true); rpos++; printf("OK %u\n", rpos); }
         } else if(cmd=="GEN"){
           int n=0,k=0; float T=0.0f,pp=1.0f; ss>>n>>T>>k>>pp;
           for(int g=0;g<n;g++){
@@ -913,6 +1140,7 @@ int main(int argc, const char** argv){
           }
           printf("END\n");
         } else if(cmd=="RESET"){ rpos=0; printf("OK 0\n"); }
+        else if(cmd=="REWIND"){ uint p=0; ss>>p; if(p<=rpos) rpos=p; printf("OK %u\n", rpos); }
         else if(cmd=="PING"){ printf("PONG\n"); }
         else if(cmd=="QUIT"){ break; }
         else { printf("ERR cmd\n"); }

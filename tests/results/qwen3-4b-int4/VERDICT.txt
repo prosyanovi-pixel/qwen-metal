@@ -1,0 +1,6 @@
+attempt0: tsc=FAIL err=1 behave=ERROR api[]=True meth=5 gen=781 chars=3224
+attempt1: tsc=FAIL err=1 behave=ERROR api[]=True meth=5 gen=781 chars=3223
+attempt2: tsc=FAIL err=1 behave=ERROR api[]=True meth=5 gen=781 chars=3224
+
+BEST=attempt0 tsc=FAIL behave=ERROR useful=False
+TEST ERROR | BinarySearchTree is not defined

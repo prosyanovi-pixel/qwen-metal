@@ -23,6 +23,18 @@ def to_fp16(raw, dtype):
 def is_linear(name):
     return name.endswith("embed_tokens.weight") or name.endswith("lm_head.weight") or name.endswith("_proj.weight")
 
+def is_sensitive(name):
+    return (name.endswith("embed_tokens.weight") or name.endswith("lm_head.weight")
+            or name.endswith("down_proj.weight") or name.endswith("o_proj.weight"))
+
+def quant_int8(wf):
+    mx = np.abs(wf).max(axis=1)
+    mx[mx == 0.0] = 1.0
+    scale = (mx / 127.0).astype(np.float32)
+    q = np.rint(wf / scale[:, None])
+    np.clip(q, -127.0, 127.0, out=q)
+    return q.astype(np.int8), scale
+
 def quant_int4(wf, G):
     rows, cols = wf.shape
     assert cols % G == 0, f"cols {cols} not divisible by G {G}"
@@ -52,10 +64,28 @@ def main():
     ap.add_argument("--model-id", default="Qwen/Qwen2.5-Coder-1.5B-Instruct")
     ap.add_argument("--tag", default="int4")
     ap.add_argument("--group", type=int, default=64)
+    ap.add_argument("--mixed", action="store_true",
+                    help="Keep sensitive layers (embed, lm_head, down_proj, o_proj) in int8")
+    ap.add_argument("--mixed-layers", default="",
+                    help="Additional weight suffixes kept in int8, comma-separated "
+                         "(e.g. q_proj.weight,k_proj.weight,v_proj.weight,gate_proj.weight,up_proj.weight)")
+    ap.add_argument("--cfg", default="", help="config json to copy (group is updated)")
+    ap.add_argument("--cfg-out", default="", help="output config path (default: config_<tag>.json)")
     args = ap.parse_args()
+
+    extra_int8 = tuple(x.strip() for x in args.mixed_layers.split(",") if x.strip())
+
+    def sensitive(name):
+        return is_sensitive(name) or any(name.endswith(x) for x in extra_int8)
 
     OUT = os.path.join(paths.MODELS, f"model_{args.tag}.bin")
     MAN = os.path.join(paths.MODELS, f"manifest_{args.tag}.json")
+    if args.cfg:
+        cfg = json.load(open(args.cfg))
+        cfg["group"] = args.group
+        cfg_out = args.cfg_out or os.path.join(paths.MODELS, f"config_{args.tag}.json")
+        json.dump(cfg, open(cfg_out, "w"), indent=2)
+        print(f"config -> {cfg_out} (group={args.group})")
     shards = shard_paths(args.model_id)
     print(f"{args.model_id}: {len(shards)} shard(s)")
 
@@ -85,10 +115,15 @@ def main():
                     if is_linear(name):
                         rows, cols = int(shape[0]), int(shape[1])
                         wf = arr.reshape(rows, cols).astype(np.float32)
-                        packed, scale, ng = quant_int4(wf, args.group)
-                        emit(name, packed.tobytes(), [rows, cols], "int4")
-                        emit(name + ".scale", scale.tobytes(), [rows, ng], "float32")
-                        tot_i4 += packed.nbytes
+                        if args.mixed and sensitive(name):
+                            qi, scale = quant_int8(wf)
+                            emit(name, qi.tobytes(), [rows, cols], "int8")
+                            emit(name + ".scale", scale.tobytes(), [rows], "float32")
+                        else:
+                            packed, scale, ng = quant_int4(wf, args.group)
+                            emit(name, packed.tobytes(), [rows, cols], "int4")
+                            emit(name + ".scale", scale.tobytes(), [rows, ng], "float32")
+                            tot_i4 += packed.nbytes
                     else:
                         emit(name, arr.tobytes(), [int(x) for x in shape], "float16")
                     if idx_all % 50 == 0:

@@ -19,8 +19,10 @@ import paths  # noqa: E402
 
 with open(os.devnull, "w") as _dn, contextlib.redirect_stderr(_dn), contextlib.redirect_stdout(_dn):
     import repl  # noqa: E402  (Engine, токенизатор)
+import json_constrain  # noqa: E402
 
 CTX = 2048
+KV_I8 = False
 
 UI_HTML = r'''<!doctype html>
 <html lang="ru" data-theme="dark"><head>
@@ -521,8 +523,12 @@ def sanitize(messages):
 
 
 class Backend:
-    def __init__(self, model_id):
+    def __init__(self, model_id, kv_int8=False, spec=None, spec_draft=None, spec_k=4):
         self.lock = threading.Lock()
+        self.kv_int8 = bool(kv_int8)
+        self.spec = spec
+        self.spec_draft = spec_draft
+        self.spec_k = int(spec_k or 4)
         self._load(model_id)
 
     def _load(self, model_id):
@@ -530,12 +536,24 @@ class Backend:
         meta = reg["models"][model_id]
         self.model_id = model_id
         self.label = meta.get("label", model_id)
-        self.eng = repl.Engine(meta["manifest"], meta["bin"], CTX, meta.get("config"))
+        repl.use_tokenizer(meta.get("tokenizer", repl.MID))
+        tgt = repl.Engine(meta["manifest"], meta["bin"], CTX, meta.get("config"),
+                          kv_int8=self.kv_int8)
+        if self.spec:
+            if not self.spec_draft:
+                raise RuntimeError("--spec requires --draft <model-id>")
+            dm = reg["models"][self.spec_draft]
+            draft = repl.Engine(dm["manifest"], dm["bin"], CTX, dm.get("config"),
+                                kv_int8=self.kv_int8)
+            self.eng = repl.SpecEngine(tgt, draft, CTX, k=self.spec_k)
+        else:
+            self.eng = tgt
 
     def switch(self, model_id):
         """Переключить модель (в рамках блокировки). При ошибке — откат к прежней."""
         if not model_id or model_id == self.model_id:
             return
+        self.cached_ids = []
         try:
             reg = load_registry()
         except Exception:
@@ -598,18 +616,34 @@ class Backend:
         base = [{"role": "system", "content": sys_text}] if sys_text else []
         return enc(base + [{"role": "user", "content": "..."}])[-limit:]
 
-    def complete(self, messages, max_tokens=256, temperature=0.0, top_p=1.0, stream_cb=None, model_id=None):
+    def complete(self, messages, max_tokens=256, temperature=0.0, top_p=1.0, stream_cb=None,
+                 model_id=None, json_mode=False, json_schema=None, retries=2):
         ids = self.tokenize(messages)
         mt = max(1, min(int(max_tokens or 256), CTX - len(ids) - 1))
         topk = 0 if temperature <= 0 else 40
         with self.lock:
             if model_id:
                 self.switch(model_id)
-            self.eng.reset()
-            self.eng.feed(ids)
+            spec = isinstance(self.eng, repl.SpecEngine)
+            # JSON-constrained режим идёт через target (draft-проверка тут не нужна)
+            eng = self.eng.tgt if (spec and json_mode) else self.eng
+            if spec and json_mode:
+                self.eng.reset()
+                self.cached_ids = []
+            cached = getattr(self, "cached_ids", [])
+            lcp = 0
+            limit_lcp = min(len(cached), len(ids))
+            while lcp < limit_lcp and cached[lcp] == ids[lcp]:
+                lcp += 1
+            if lcp > 0:
+                eng.rewind(lcp)
+                if lcp < len(ids):
+                    eng.feed(ids[lcp:])
+            else:
+                eng.reset()
+                eng.feed(ids)
             out_ids = []
             printed = [0]
-            text_parts = []
 
             def on_tok(t):
                 out_ids.append(t)
@@ -619,18 +653,110 @@ class Backend:
                         delta = txt[printed[0]:]
                         printed[0] = len(txt)
                         stream_cb(delta)
-                else:
-                    text_parts.append(t)
 
-            self.eng.gen(mt, temperature, topk, top_p, on_tok)
+            if json_mode:
+                # constrained JSON: движок отдаёт кандидатов, клиент оставляет валидные
+                text = ""
+                n_try = 0 if stream_cb is not None else max(0, int(retries))
+                for attempt in range(n_try + 1):
+                    if attempt:
+                        eng.rewind(len(ids))
+                        out_ids.clear()
+                        printed[0] = 0
+                    temp = temperature if attempt == 0 else max(temperature, 0.4)
+                    text, got = json_constrain.constrained_json(
+                        eng, repl.tok, mt, temperature=temp, top_n=256,
+                        on_delta=stream_cb)
+                    out_ids.extend(got)
+                    obj = json_constrain.parse_complete(text)
+                    if obj is not None and json_constrain.schema_ok(obj, json_schema):
+                        break
+            else:
+                eng.gen(mt, temperature, topk, top_p, on_tok)
+                text = repl.tok.decode(out_ids, skip_special_tokens=True)
+            if spec and json_mode:
+                self.eng.reset()
+                self.cached_ids = []
+            else:
+                self.cached_ids = list(ids) + list(out_ids)
 
-        if stream_cb is None:
-            text = repl.tok.decode(out_ids, skip_special_tokens=True)
-        else:
+        if stream_cb is not None:
             text = ""
         usage = {"prompt_tokens": len(ids), "completion_tokens": len(out_ids),
                  "total_tokens": len(ids) + len(out_ids)}
         return text, usage
+
+
+TOOL_RESPONSE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "tool_calls": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string"},
+                    "arguments": {"type": "object"},
+                },
+                "required": ["name", "arguments"],
+            },
+        },
+        "content": {"type": "string"},
+    },
+    "additionalProperties": False,
+}
+
+
+def tools_prompt(tools, tool_choice=None):
+    specs = []
+    for t in tools or []:
+        fn = t.get("function") if isinstance(t, dict) else None
+        if not isinstance(fn, dict):
+            continue
+        specs.append({"name": fn.get("name"), "description": fn.get("description", ""),
+                      "parameters": fn.get("parameters", {"type": "object", "properties": {}})})
+    forced = None
+    if isinstance(tool_choice, dict):
+        forced = (tool_choice.get("function") or {}).get("name")
+    elif isinstance(tool_choice, str) and tool_choice not in ("auto", "none", "required"):
+        forced = tool_choice
+    lines = [
+        "You can call tools. Respond with ONLY valid JSON, no markdown fences.",
+        'To call tools: {"tool_calls":[{"name":"<tool>","arguments":{...}}]}',
+        'If no tool is needed: {"content":"<answer>"}',
+        "Available tools (JSON): " + json.dumps(specs, ensure_ascii=False),
+    ]
+    if forced:
+        lines.append(f"You must call the tool named {forced!r}.")
+    elif tool_choice == "required":
+        lines.append("You must call at least one tool.")
+    return "\n".join(lines)
+
+
+def parse_tool_calls(obj, cid):
+    """Возвращает (tool_calls, content) в формате OpenAI."""
+    if not isinstance(obj, dict):
+        return [], None
+    raw = obj.get("tool_calls")
+    if raw is None and "name" in obj and "arguments" in obj:
+        raw = [obj]
+    calls = []
+    for i, c in enumerate(raw or []):
+        if not isinstance(c, dict):
+            continue
+        fn = c.get("function") if isinstance(c.get("function"), dict) else c
+        name = fn.get("name")
+        if not name:
+            continue
+        args = fn.get("arguments", {})
+        if isinstance(args, dict):
+            args = json.dumps(args, ensure_ascii=False)
+        elif not isinstance(args, str):
+            args = json.dumps(args, ensure_ascii=False)
+        calls.append({"id": f"call_{cid}_{i}", "type": "function",
+                      "function": {"name": name, "arguments": args}})
+    content = obj.get("content")
+    return calls, content if isinstance(content, str) else None
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -875,6 +1001,27 @@ class Handler(BaseHTTPRequestHandler):
             self.backend.ensure(model)
         model = self.backend.model_id
         messages = req.get("messages") or []
+        rf = req.get("response_format")
+        is_json_rf = isinstance(rf, dict) and rf.get("type") in ("json_object", "json_schema")
+        json_schema = None
+        json_mode = False
+        tools = req.get("tools")
+        tool_choice = req.get("tool_choice")
+        tool_mode = bool(tools) and tool_choice != "none"
+
+        if tool_mode:
+            json_mode = True
+            json_schema = TOOL_RESPONSE_SCHEMA
+            messages = [{"role": "system", "content": tools_prompt(tools, tool_choice)}] + list(messages)
+        elif is_json_rf:
+            json_mode = True
+            hint = "Respond ONLY with valid JSON. Do not include markdown fences or extra text."
+            if rf.get("type") == "json_schema" and isinstance(rf.get("json_schema"), dict):
+                json_schema = rf["json_schema"].get("schema")
+                if json_schema:
+                    hint += f" Follow this JSON schema: {json.dumps(json_schema, ensure_ascii=False)}"
+            messages = [{"role": "system", "content": hint}] + list(messages)
+
         max_tokens = req.get("max_tokens") or req.get("max_completion_tokens") or 256
         temperature = req.get("temperature", 0.0) or 0.0
         top_p = req.get("top_p", 1.0) or 1.0
@@ -883,11 +1030,25 @@ class Handler(BaseHTTPRequestHandler):
         cid = f"chatcmpl-local-{ts}"
 
         if not stream:
-            text, usage = self.backend.complete(messages, max_tokens, temperature, top_p, model_id=model)
+            text, usage = self.backend.complete(
+                messages, max_tokens, temperature, top_p, model_id=model,
+                json_mode=json_mode, json_schema=json_schema)
+            message = {"role": "assistant", "content": text}
+            finish = "stop"
+            if json_mode:
+                obj = json_constrain.parse_complete(text)
+                if tool_mode:
+                    calls, content = parse_tool_calls(obj, cid)
+                    if calls:
+                        message = {"role": "assistant", "content": None, "tool_calls": calls}
+                        finish = "tool_calls"
+                    elif content is not None:
+                        message["content"] = content
+                elif obj is not None:
+                    message["content"] = json.dumps(obj, ensure_ascii=False)
             body = {
                 "id": cid, "object": "chat.completion", "created": ts, "model": model,
-                "choices": [{"index": 0, "message": {"role": "assistant", "content": text},
-                             "finish_reason": "stop"}],
+                "choices": [{"index": 0, "message": message, "finish_reason": finish}],
                 "usage": usage,
             }
             self._send_json(200, body)
@@ -911,12 +1072,24 @@ class Handler(BaseHTTPRequestHandler):
 
         try:
             chunk({"role": "assistant"})
-            holder = {}
-            text, usage = self.backend.complete(
-                messages, max_tokens, temperature, top_p,
-                stream_cb=lambda d: chunk({"content": d}), model_id=model)
-            holder["usage"] = usage
-            chunk({}, finish="stop", usage=usage)
+            if tool_mode:
+                # tool-calls не стримим по кускам: отдаём одним чанком
+                text, usage = self.backend.complete(
+                    messages, max_tokens, temperature, top_p, model_id=model,
+                    json_mode=True, json_schema=json_schema)
+                obj = json_constrain.parse_complete(text)
+                calls, content = parse_tool_calls(obj, cid)
+                if calls:
+                    chunk({"tool_calls": calls}, finish="tool_calls", usage=usage)
+                else:
+                    chunk({"content": (content if content is not None else text)},
+                          finish="stop", usage=usage)
+            else:
+                text, usage = self.backend.complete(
+                    messages, max_tokens, temperature, top_p,
+                    stream_cb=lambda d: chunk({"content": d}), model_id=model,
+                    json_mode=json_mode, json_schema=json_schema)
+                chunk({}, finish="stop", usage=usage)
             self.wfile.write(b"data: [DONE]\n\n"); self.wfile.flush()
         except (BrokenPipeError, ConnectionResetError):
             return
@@ -954,11 +1127,25 @@ def main():
     ap.add_argument("--ctx", type=int, default=2048)
     ap.add_argument("--host", default=os.environ.get("QC_HOST", "127.0.0.1"))
     ap.add_argument("--api-key", default=os.environ.get("QC_API_KEY", ""))
+    ap.add_argument("--kv-int8", action="store_true",
+                    default=os.environ.get("QC_KV_INT8", "").lower() in ("1", "true", "yes"),
+                    help="квантизовать KV-кэш в int8 (экономия VRAM)")
+    ap.add_argument("--spec", action="store_true",
+                    default=os.environ.get("QC_SPEC", "").lower() in ("1", "true", "yes"),
+                    help="speculative decoding (draft-модель проверяется target-моделью)")
+    ap.add_argument("--draft", default=os.environ.get("QC_DRAFT", "qwen1.5b-int4"),
+                    help="id draft-модели для --spec")
+    ap.add_argument("--spec-k", type=int, default=int(os.environ.get("QC_SPEC_K", "4")),
+                    help="сколько токенов предлагает draft за шаг")
     args = ap.parse_args()
+    global CTX, KV_I8
     CTX = args.ctx
+    KV_I8 = bool(args.kv_int8)
 
-    print(f"[openai_server] loading {args.model} (ctx={CTX}) ...", flush=True)
-    Handler.backend = Backend(args.model)
+    print(f"[openai_server] loading {args.model} (ctx={CTX}, kv_i8={'on' if KV_I8 else 'off'}"
+          f"{', spec=' + args.draft if args.spec else ''}) ...", flush=True)
+    Handler.backend = Backend(args.model, kv_int8=KV_I8, spec=args.spec,
+                              spec_draft=args.draft, spec_k=args.spec_k)
     key = (args.api_key or "").strip()
     if key:
         try:

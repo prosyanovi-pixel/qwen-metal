@@ -89,6 +89,7 @@ def main():
 
     reg = json.load(open(os.path.join(paths.MODELS, "registry.json")))
     meta = reg["models"][args.model]
+    repl.use_tokenizer(meta.get("tokenizer", repl.MID))
     outdir = os.path.join(paths.TESTS, "results", args.model)
     os.makedirs(outdir, exist_ok=True)
 

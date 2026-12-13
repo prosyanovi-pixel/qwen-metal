@@ -63,13 +63,18 @@ def files_block(paths_list):
 
 
 class Qc:
-    def __init__(self, reg, model_id, ctx, gen, temp, topk, topp):
+    def __init__(self, reg, model_id, ctx, gen, temp, topk, topp, kv_int8=False,
+                 spec=False, draft=None, spec_k=4):
         self.reg = reg
         self.ctx = ctx
         self.gen = gen
         self.temp = temp
         self.topk = topk
         self.topp = topp
+        self.kv_int8 = kv_int8
+        self.spec = spec
+        self.draft = draft
+        self.spec_k = spec_k
         self.files = []
         self.eng = None
         self._start(model_id)
@@ -82,7 +87,19 @@ class Qc:
             sys.exit(2)
         self.model_id = model_id
         self.meta = models[model_id]
-        self.eng = repl.Engine(self.meta["manifest"], self.meta["bin"], self.ctx, self.meta.get("config"))
+        repl.use_tokenizer(self.meta.get("tokenizer", repl.MID))
+        tgt = repl.Engine(self.meta["manifest"], self.meta["bin"], self.ctx,
+                          self.meta.get("config"), kv_int8=self.kv_int8)
+        if self.spec:
+            dm = models.get(self.draft)
+            if not dm:
+                print(f"неизвестная draft-модель: {self.draft}", file=sys.stderr)
+                sys.exit(2)
+            draft = repl.Engine(dm["manifest"], dm["bin"], self.ctx,
+                                dm.get("config"), kv_int8=self.kv_int8)
+            self.eng = repl.SpecEngine(tgt, draft, self.ctx, k=self.spec_k)
+        else:
+            self.eng = tgt
         self.chat = repl.Chat(self.eng)
 
     def label(self):
@@ -129,6 +146,9 @@ class Qc:
     def info(self):
         print(f"модель : {self.label()} ({self.model_id})")
         print(f"ctx    : {self.ctx}   max_new: {self.gen}   temp: {self.temp}   top-k: {self.topk}   top-p: {self.topp}")
+        print(f"kv i8  : {'on' if self.kv_int8 else 'off'}")
+        if self.spec:
+            print(f"spec   : on (draft={self.draft}, k={self.spec_k})")
         print(f"файлы  : {', '.join(self.files) if self.files else '-'}")
         print(f"fed    : {len(self.chat.fed)} токенов в KV-кэше")
 
@@ -236,6 +256,16 @@ def main():
     ap.add_argument("--temp", type=float, default=0.2)
     ap.add_argument("--topk", type=int, default=50)
     ap.add_argument("--topp", type=float, default=0.9)
+    ap.add_argument("--kv-int8", action="store_true",
+                    default=os.environ.get("QC_KV_INT8", "").lower() in ("1", "true", "yes"),
+                    help="квантизовать KV-кэш в int8 (экономия VRAM)")
+    ap.add_argument("--spec", action="store_true",
+                    default=os.environ.get("QC_SPEC", "").lower() in ("1", "true", "yes"),
+                    help="speculative decoding (draft-модель + target)")
+    ap.add_argument("--draft", default=os.environ.get("QC_DRAFT", "qwen1.5b-int4"),
+                    help="id draft-модели для --spec")
+    ap.add_argument("--spec-k", type=int, default=int(os.environ.get("QC_SPEC_K", "4")),
+                    help="сколько токенов предлагает draft за шаг")
     ap.add_argument("--select", action="store_true", help="меню выбора модели при старте")
     args = ap.parse_args()
 
@@ -245,7 +275,8 @@ def main():
         print("в registry.json нет default и не задан -m", file=sys.stderr)
         sys.exit(2)
 
-    qc = Qc(reg, model_id, args.ctx, args.gen, args.temp, args.topk, args.topp)
+    qc = Qc(reg, model_id, args.ctx, args.gen, args.temp, args.topk, args.topp,
+            kv_int8=args.kv_int8, spec=args.spec, draft=args.draft, spec_k=args.spec_k)
 
     if args.prompt:
         qc.add_files(args.file)

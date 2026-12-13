@@ -7,7 +7,7 @@
 ## Форматы и раскладка
 - **fp16**: `model_fp16.bin` + `manifest.json` (`dtype: float16|int8|int4`).
 - **int8**: per‑row симметрично (`scale = max|row|/127`), отдельный тензор `<name>.scale`.
-- **int4**: групповая симметричная квантизация **G=64** по столбцам; 2 ниббла/байт,
+- **int4**: групповая симметричная квантизация, размер группы берётся из `config_*.json` (`group`, по умолчанию 64; для 3B/4B рекомендуется 32); 2 ниббла/байт,
   `q∈[-7,7]`, scale — float32 на (row, group).
 - Манифест: список `{name, offset, nbytes, shape, dtype}`; смещения выровнены по 256.
 
@@ -23,7 +23,7 @@
 - `gemm_i8` / `gemm_i4` — батчевый prefill, тайл 32×32, 16×16 потоков, микротайл 2×2.
 - `gemm_i8_4` / `gemm_i4_4` — тайл 32×32, 8×8 потоков, **микротайл 4×4** (prefill, по умолчанию).
 - `rope` / `rope_batch` — RoPE.
-- `kv_store` / `kv_store_batch` — запись KV‑кэша (fp16).
+- `kv_store` / `kv_store_batch` — запись KV‑кэша (fp16); `*_i8` — int8 + per‑token/head scales (`--kv-int8`).
 - `attention` / `attention_batch` — attention (online softmax, 32 lane на голову).
 - `attention_split` + `attention_combine` — **split‑K** attention: частичные `(m,l,acc)` по
   сегментам KV, затем объединение (для длинного контекста).
@@ -47,14 +47,24 @@
 
 ## Память и ограничения
 - Один буфер весов: на Intel‑Mac `maxBufferLength ≈ 3.209 ГБ`, рабочий набор ≈ 4.278 ГБ.
-- KV‑кэш: `NL × ctx × NKV × HD × 2` байт на K и на V.
+- KV‑кэш: `NL × ctx × NKV × HD × 2` байт на K и на V (fp16) или `× 1` + float‑scales при `--kv-int8`.
 - `MAXP` и буферы prefill зафиксированы; `--ctx` влияет на размер KV.
 - `head_dim` жёстко 128 (layout `lane, lane+32, +64, +96`).
 
 ## Флаги движка
 `--man f --bin f --cfg f --ctx N --gen N --temp T --topk K --topp P`
 `--repl` (протокол для `repl.py`), `--batchprefill`, `--splits N` (split‑K),
-`--gemm2` (откат prefill‑gemm к 2×2).
+`--gemm2` (откат prefill‑gemm к 2×2), `--kv-int8` (int8 KV‑кэш).
+
+### Qwen3
+Поддержаны `q_norm`/`k_norm` (RMSNorm по `head_dim` до RoPE), отсутствие bias у QKV
+(`NOBIAS`) и случай `heads*head_dim != hidden` (q_proj/o_proj считаются по `NH*HD`).
+`theta`/`eps`/`group` читаются из config.
+
+### REPL‑протокол (`--repl`)
+`ADD`, `PREFILL`, `GEN`, `RESET`, `REWIND <pos>` (prefix caching),
+`CAND <n>` (top‑n логитов без продвижения), `PUSH <id>` (продвинуть токен),
+`VERIFY <ids...>` (батч + argmax по каждой позиции для speculative decoding).
 
 ## Проверки
 - Быстрая: `./bin/engine 9707 13 --man ... --bin ... --cfg ...` → `ARGMAX 358`.

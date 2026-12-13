@@ -34,9 +34,14 @@ CLI `qc` и OpenAI‑совместимый HTTP‑сервер. Без обла
 - Квантизация: **fp16**, **int8** (per‑row), **int4** (групповая, G=64).
 - Батчевый prefill (до `MAXP=512` токенов за проход, с чанкингом).
 - **Split‑K attention** — параллелизм по KV для длинного контекста.
-- **gemm 4×4** (32×32 тайл) — ускорение prefill для int8/int4.
+- **KV‑кэш int8** (`--kv-int8`) — вдвое меньше памяти под KV, помогает на 8K–16K.
+- **Prefix caching** — повторный prefill только для нового хвоста сообщения.
+- **gemm 4×4** (32×32 тайл) — ускорение prefill для int8/int4; int4‑группа настраивается (`group`).
 - CLI `qc`: выбор модели, `/add` файлов, интерактив и one‑shot.
 - OpenAI‑совместимый сервер: локально и по сети, Bearer‑авторизация, стриминг.
+- **Structured output**: `response_format` (`json_object`/`json_schema`) с constrained decoding.
+- **Tool‑calling**: `tools`/`tool_choice` → `tool_calls` в формате OpenAI.
+- **Qwen3** (4B): `q_norm`/`k_norm`, отсутствие bias у QKV, `head_dim != hidden/heads`.
 - Совместим с `titan-crm` (provider `custom`, RAG «По документам»).
 
 ## Установка
@@ -104,7 +109,9 @@ python3 tools/export_int4.py --model-id Qwen/Qwen2.5-Coder-3B-Instruct --tag int
 | qwen1.5b-int4 | 0.87 ГБ | быстрый локальный вариант |
 | qwen1.5b-int8 / fp16 | 1.5 / 2.9 ГБ | точнее, медленнее |
 | qwen3b-int8 | 3.09 ГБ | лучшее качество, влезает впритык |
+| qwen3b-int4m | 2.41 ГБ | int4(G=32)+int8 mixed; quality ≈ int8, быстрее |
 | qwen3b-int4 | 1.74 ГБ | быстрый, но качество int4 у 3B слабое |
+| qwen3-4b-int4 | 2.51 ГБ | Qwen3‑4B, int4(G=32); сильнее 3B |
 
 Поддержка архитектуры: **Qwen2.5** (SiLU MLP, GQA, RMSNorm, RoPE, bias у qkv),
 `head_dim` обязан быть **128**. 7B+ не влезают (лимиты памяти ниже).
@@ -116,7 +123,9 @@ python3 tools/export_int4.py --model-id Qwen/Qwen2.5-Coder-3B-Instruct --tag int
 - **gemm4** (4×4 микротайл, по умолчанию; откат `--gemm2`): prefill 1500 tok —
   3B‑int8 `66.7 → 105.9 tok/s`, 1.5B‑int4 `136 → 210 tok/s` (~1.6×).
 - Флаги движка: `--ctx`, `--man`, `--bin`, `--cfg`, `--repl`, `--batchprefill`,
-  `--gen`, `--temp`, `--topk`, `--topp`, `--splits`, `--gemm2`.
+  `--gen`, `--temp`, `--topk`, `--topp`, `--splits`, `--gemm2`, `--kv-int8`.
+- Speculative decoding (`--spec`, `--draft`, `--spec-k`) реализован и корректен, но на
+  текущих ядрах **медленнее** обычной генерации из-за стоимости батч‑prefill — по умолчанию выключен.
 - Подробности — `docs/ARCHITECTURE.md`.
 
 ## OpenAI‑совместимый сервер
@@ -140,7 +149,10 @@ python3 tools/openai_server.py --model qwen3b-int8 --ctx 4096 \
 или «Всё равно отправить».
 Если `baseUrl` не `127.0.0.1` — включите `ai_internet_access=true`.
 Подробно (LAN/Tailscale/SSH, безопасность, cURL‑примеры) — `docs/OPENAI_SERVER.md`.
-Интеграция с titan-crm — `docs/TITAN_CRM.md`; готовые примеры — `examples/`.
+**Structured output / tools**: `response_format` (`json_object`, `json_schema`) ограничивает
+генерацию валидным JSON на уровне выбора токенов; `tools`/`tool_choice` возвращают
+`tool_calls` в формате OpenAI (в стриминге — одним чанком). Интеграция с titan-crm —
+`docs/TITAN_CRM.md`; готовые примеры — `examples/`.
 
 ## CLI `qc`
 ```bash
@@ -149,6 +161,7 @@ python3 tools/openai_server.py --model qwen3b-int8 --ctx 4096 \
 ./qc -m qwen3b-int8 --file src/a.ts "что делает файл?"
 ```
 Интерактив: `/model [id]`, `/add <path>`, `/files`, `/context`, `/reset`, `/compact`, `/help`, `/quit`.
+Флаги: `--kv-int8` (int8 KV‑кэш), `--spec --draft qwen1.5b-int4` (experimental).
 `/model` без аргументов — **меню выбора по номеру**; `./qc --select` — меню при старте.
 Модель: `-m`, `$QC_MODEL` или `default` из реестра.
 
