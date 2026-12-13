@@ -83,6 +83,9 @@ UI_HTML = r'''<!doctype html>
   .muted{color:var(--muted);font-size:13px;}
   @media (max-width:760px){ #sidebar{display:none;} }
   .iconbtn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 12px;}
+  .banner{display:none;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.5);border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:13px;}
+  .banner button{padding:5px 10px;}
+  .note .bubble{background:var(--panel2);border:1px dashed var(--border);color:var(--muted);white-space:pre-wrap;width:100%;}
 </style></head>
 <body>
 <aside id="sidebar">
@@ -102,6 +105,11 @@ UI_HTML = r'''<!doctype html>
   <div id="log"><div id="loginner"></div></div>
   <div id="wrapfooter">
     <div id="filesbar"></div>
+    <div id="ctxbanner" class="banner">
+      <span>Контекст заполнен.</span>
+      <button id="summbtn">Новый чат с резюме</button>
+      <button id="forcebtn">Всё равно отправить</button>
+    </div>
     <div id="status"></div>
     <div id="ctxinfo" class="muted" style="padding:0 0 6px"></div>
     <footer>
@@ -181,7 +189,7 @@ UI_HTML = r'''<!doctype html>
     var box=$('chatlist'); box.innerHTML='';
     chats.forEach(function(c){
       var d=document.createElement('div'); d.className='chatitem'+(c.id===currentId?' active':'');
-      var t=document.createElement('span'); t.className='title'; t.textContent=c.title||'Чат';
+      var t=document.createElement('span'); t.className='title'; t.textContent=(c.full?'[полон] ':'')+(c.title||'Чат');
       var x=document.createElement('button'); x.className='del'; x.textContent='×';
       x.onclick=function(e){ delChat(c.id,e); };
       d.appendChild(t); d.appendChild(x);
@@ -203,7 +211,10 @@ UI_HTML = r'''<!doctype html>
       Array.prototype.forEach.call(box.querySelectorAll('.sugg button'), function(b){ b.onclick=function(){ $('input').value=b.getAttribute('data-q'); $('input').focus(); }; });
       updateCtx(); return;
     }
-    c.messages.forEach(function(m){ appendBubble(m.role, m.role==='assistant'?md(m.content):(m.display||m.content)); });
+    c.messages.forEach(function(m){
+      if(m.role==='system'){ appendBubble('note', m.content||''); }
+      else { appendBubble(m.role, m.role==='assistant'?md(m.content):(m.display||m.content)); }
+    });
     $('log').scrollTop=$('log').scrollHeight; updateCtx();
   }
   function appendBubble(role, htmlOrText, isHtml){
@@ -235,18 +246,23 @@ UI_HTML = r'''<!doctype html>
   }
   function setStatus(t){ $('status').textContent=t||''; }
   function updateCtx(){
-    var c=cur(); var box=$('ctxinfo'); if(!box) return;
-    if(!c || !c.messages.length){ box.textContent='контекст: 0 / '+ctxTokens+' токенов'; box.style.color=''; return; }
+    var c=cur(); var box=$('ctxinfo'); var ban=$('ctxbanner'); if(!box) return;
+    if(!c || !c.messages.length){ box.textContent='контекст: 0 / '+ctxTokens+' токенов'; box.style.color=''; if(ban) ban.style.display='none'; return; }
     fetch('/api/tokenize',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:c.messages.map(function(m){return {role:m.role,content:m.content};})})})
       .then(function(r){ return r.json(); })
       .then(function(j){
         var used=j.effective||0, ctx=j.ctx||ctxTokens, maxn=512;
         var pct=Math.round(used*100/Math.max(1,ctx));
+        var truncated=((j.raw||0)>used);
+        var full=(used+maxn>ctx)||truncated;
+        var cc=cur();
+        if(cc && cc.full!==full){ cc.full=full; saveChats(); renderChatList(); }
         var s='контекст: '+used+' / '+ctx+' токенов ('+pct+'%)';
-        if((j.raw||0)>used){ s+=' — история обрезается'; }
-        if(used+maxn>ctx){ s+=' · мало места под ответ'; }
+        if(truncated) s+=' — история обрезается';
+        if(used+maxn>ctx) s+=' · мало места под ответ';
         box.textContent=s;
-        box.style.color = (used+maxn>ctx) ? '#ef4444' : (pct>80 ? '#f59e0b' : '');
+        box.style.color=(used+maxn>ctx)?'#ef4444':(pct>80?'#f59e0b':'');
+        if(ban) ban.style.display = full ? 'flex' : 'none';
       }).catch(function(){});
   }
   function setSending(on){
@@ -256,8 +272,26 @@ UI_HTML = r'''<!doctype html>
     if(on){ btn.onclick=function(){ if(abortCtrl){ abortCtrl.abort(); } }; }
     else { btn.onclick=send; }
   }
+  function forkWithSummary(){
+    var c=cur(); if(!c || !c.messages.length) return;
+    setStatus('делаю резюме…'); setSending(true);
+    fetch('/api/summarize',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:$('model').value, messages:c.messages.map(function(m){return {role:m.role,content:m.content};})})})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
+      .then(function(x){
+        if(!x.ok) throw new Error((x.j&&x.j.error&&x.j.error.message)||'summarize error');
+        var summary=x.j.summary||'';
+        c.full=true; c.updatedAt=Date.now();
+        var nc={id:uid(), title:'Продолжение: '+(c.title||'чат'),
+                messages:[{role:'system',content:'Резюме предыдущего диалога:\n'+summary}],
+                summaryOf:c.id, updatedAt:Date.now()};
+        chats.unshift(nc); currentId=nc.id; saveChats(); renderChatList(); renderMessages(); setStatus('');
+      })
+      .catch(function(e){ setStatus('резюме: '+e.message); })
+      .finally(function(){ setSending(false); });
+  }
   function send(){
     var c=cur(); if(!c) return;
+    if(c.full){ $('ctxbanner').style.display='flex'; setStatus('чат заполнен — создайте новый с резюме или нажмите «Всё равно отправить»'); return; }
     var text=$('input').value.trim();
     if(!text && pending.length===0) return;
     var filesBlock='';
@@ -347,6 +381,8 @@ UI_HTML = r'''<!doctype html>
       $('file').value='';
     };
     $('send').onclick=send;
+    $('summbtn').onclick=forkWithSummary;
+    $('forcebtn').onclick=function(){ var c=cur(); if(!c) return; c.full=false; saveChats(); renderChatList(); $('ctxbanner').style.display='none'; send(); };
     $('input').addEventListener('input', function(){ this.style.height='auto'; this.style.height=Math.min(200,this.scrollHeight)+'px'; });
     $('input').addEventListener('keydown', function(e){ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(); } });
     // settings
@@ -774,6 +810,32 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 eff = 0
             self._send_json(200, {"raw": raw, "effective": eff, "ctx": CTX, "limit": CTX - 8})
+            return
+        if path == "/api/summarize":
+            if not self._same_origin():
+                self._send_json(403, {"error": {"message": "forbidden"}})
+                return
+            try:
+                n = int(self.headers.get("Content-Length", "0"))
+                req = json.loads(self.rfile.read(n) or b"{}")
+            except Exception as e:
+                self._send_json(400, {"error": {"message": f"bad json: {e}"}})
+                return
+            msgs = req.get("messages") or []
+            model = req.get("model") or self.backend.model_id
+            convo = [m for m in sanitize(msgs) if m.get("role") != "system"]
+            instr = ("Сделай краткое резюме диалога: ключевые факты, принятые решения, "
+                     "код/файлы, договорённости и открытые вопросы. Пиши по-русски, максимум ~300 слов.")
+            prompt = [{"role": "system", "content": instr}] + convo + [{"role": "user", "content": "Резюме:"}]
+            try:
+                text, usage = self.backend.complete(prompt, max_tokens=384, temperature=0.1, model_id=model)
+            except Exception as e:
+                self._send_json(500, {"error": {"message": f"summarize failed: {e}"}})
+                return
+            if not text.strip():
+                self._send_json(422, {"error": {"message": "пустое резюме"}})
+                return
+            self._send_json(200, {"summary": text.strip(), "usage": usage})
             return
         if not self._authorized():
             self._send_json(401, {"error": {"message": "unauthorized"}})

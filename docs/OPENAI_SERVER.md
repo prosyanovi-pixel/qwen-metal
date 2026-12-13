@@ -47,6 +47,9 @@ Stream (SSE): чанки `chat.completion.chunk` с `delta.content`, финал�
 - стриминг, подсветка кода/`markdown`, тема **auto/light/dark**;
 - **индикатор контекста** под полем ввода: `N / ctx` токенов; если история обрезается —
   пометка, при нехватке места под ответ — предупреждение;
+- при заполнении контекста — **баннер**: «Новый чат с резюме» (текущий помечается `[полон]`,
+  новый стартует с системного резюме через `/api/summarize`) или «Всё равно отправить»
+  (сервер обрежет историю);
 - **ключа на главной нет**. API‑ключ — в «Настройках»: генерация/копирование/отключение,
   хранится в `models/server.json` (0600, не в git). Ключ нужен **внешним** клиентам (CRM/curl).
 В браузере ключ не нужен: same-origin (`Sec-Fetch-Site`/`Origin`) авторизуется автоматически.
@@ -57,6 +60,8 @@ Stream (SSE): чанки `chat.completion.chunk` с `delta.content`, финал�
   (тело — байты файла, `application/octet-stream`); возвращает `{"name","text","chars"}`.
 - `POST /api/tokenize` (same-origin), body `{"messages":[...]}` → `{"raw","effective","ctx","limit"}`
   (`raw` — полный размер, `effective` — сколько реально уйдёт после обрезки).
+- `POST /api/summarize` (same-origin), body `{"messages":[...],"model":...}` → `{"summary","usage"}`
+  (краткое резюме диалога для продолжения в новом чате).
 - `POST /api/settings/key` (same-origin), body `{"action":"generate"}` → новый ключ и сохранение;
   `{"action":"set","key":"..."}` — задать свой (≥8 симв.); `{"action":"clear"}` — отключить ключ.
 - Приоритет при старте: `--api-key`/`QC_API_KEY` (сохраняется в `models/server.json`) →
