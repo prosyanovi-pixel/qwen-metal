@@ -129,10 +129,9 @@ python3 tools/openai_server.py --model qwen3b-int8 --ctx 4096 \
 ```
 В `titan-crm` («Настройки → ИИ»): `provider=custom`,
 `baseUrl=http://<host>:8787/v1`, `apiKey=<TOKEN>`, `model=qwen3b-int8`.
-Встроенный **веб‑чат**: `http://<host>:8787/` — выбор модели (переключение на сервере
-на лету), тема (auto/light/dark), прикрепление файлов в контекст, стриминг.
-Панель **«Настройки»** — генерация/копирование API‑ключа для CRM.
-В браузере ключ не требуется (same-origin); внешние клиенты — по Bearer.
+Встроенный **веб‑чат** в духе Ollama: слева список чатов, выбор модели, тема
+(auto/light/dark), прикрепление файлов, стриминг и подсветка кода. История — в localStorage.
+Ключа на главной нет: он генерируется в «Настройках» для CRM; в браузере не нужен (same-origin).
 Если `baseUrl` не `127.0.0.1` — включите `ai_internet_access=true`.
 Подробно (LAN/Tailscale/SSH, безопасность, cURL‑примеры) — `docs/OPENAI_SERVER.md`.
 Интеграция с titan-crm — `docs/TITAN_CRM.md`; готовые примеры — `examples/`.
