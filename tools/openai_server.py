@@ -718,7 +718,8 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 ids = [cur]
             body = {"object": "list", "data": [
-                {"id": m, "object": "model", "created": int(time.time()), "owned_by": "local"}
+                {"id": m, "object": "model", "created": int(time.time()),
+                 "owned_by": "local", "context_length": CTX}
                 for m in ids
             ]}
             self._send_json(200, body)
@@ -839,6 +840,25 @@ class Handler(BaseHTTPRequestHandler):
             return
         if not self._authorized():
             self._send_json(401, {"error": {"message": "unauthorized"}})
+            return
+        if path == "/v1/tokenize":
+            try:
+                n = int(self.headers.get("Content-Length", "0"))
+                req = json.loads(self.rfile.read(n) or b"{}")
+            except Exception as e:
+                self._send_json(400, {"error": {"message": f"bad json: {e}"}})
+                return
+            msgs = req.get("messages") or []
+            try:
+                raw = len(repl.tok.apply_chat_template(sanitize(msgs), add_generation_prompt=True, tokenize=True))
+            except Exception:
+                raw = 0
+            try:
+                eff = len(self.backend.tokenize(msgs))
+            except Exception:
+                eff = 0
+            self._send_json(200, {"model": self.backend.model_id, "tokens_raw": raw,
+                                  "tokens_effective": eff, "ctx": CTX, "limit": CTX - 8})
             return
         if not path.endswith("/chat/completions"):
             self._send_json(404, {"error": {"message": "not found"}})

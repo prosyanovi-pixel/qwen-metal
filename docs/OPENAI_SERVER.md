@@ -22,8 +22,18 @@ python3 tools/openai_server.py --model qwen3b-int8 --ctx 4096 \
 ## Эндпоинты
 ### `GET /v1/models`
 ```json
-{"object":"list","data":[{"id":"qwen3b-int8","object":"model","created":1730000000,"owned_by":"local"}]}
+{"object":"list","data":[{"id":"qwen3b-int8","object":"model","created":1730000000,
+ "owned_by":"local","context_length":4096}]}
 ```
+`context_length` — размер контекста сервера (`--ctx`), одинаковый для всех доступных моделей процесса.
+
+### `POST /v1/tokenize`
+Bearer (или same-origin). Body `{"messages":[...]}` →
+```json
+{"model":"qwen3b-int8","tokens_raw":123,"tokens_effective":120,"ctx":4096,"limit":4088}
+```
+`tokens_raw` — полный размер, `tokens_effective` — сколько реально уйдёт после обрезки.
+Удобно для индикатора контекста во внешних клиентах (CRM).
 ### `POST /v1/chat/completions`
 Тело (подмножество OpenAI): `model`, `messages`, `temperature`, `max_tokens`, `stream`, `top_p`.
 `tools`/`response_format` игнорируются (модель не вызывает инструменты).
