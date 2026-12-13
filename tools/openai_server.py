@@ -12,7 +12,7 @@ apiKey любой непустой, model=qwen3b-int8.
 """
 import os, sys, json, time, argparse, threading, contextlib, secrets
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qs
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths  # noqa: E402
@@ -309,20 +309,23 @@ UI_HTML = r'''<!doctype html>
     $('themesel').addEventListener('change', function(){ themeMode=$('themesel').value; localStorage.setItem(LS_THEME,themeMode); applyTheme(); });
     $('newchat').onclick=newChat;
     $('attach').onclick=function(){ $('file').click(); };
+    function addAttachment(file){
+      if(file.size>20000000){ setStatus('Файл > 20 МБ: '+file.name); return; }
+      setStatus('извлекаю текст: '+file.name);
+      fetch('/api/extract?name='+encodeURIComponent(file.name), {method:'POST',headers:{'Content-Type':'application/octet-stream'},body:file})
+        .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
+        .then(function(x){
+          if(!x.ok){ setStatus((x.j&&x.j.error&&x.j.error.message)||'не удалось извлечь текст'); return; }
+          var t=x.j.text||'';
+          var budget=Math.min(16000, Math.max(2000, (ctxTokens||4096)*2));
+          if(t.length>budget){ t=t.slice(0,budget)+'\n\n[... файл обрезан до '+budget+' символов; контекст '+ctxTokens+' токенов ...]'; }
+          pending.push({name:file.name,text:t}); renderFiles(); setStatus('');
+        })
+        .catch(function(e){ setStatus('Ошибка загрузки: '+e.message); });
+    }
     $('file').onchange=function(){
       var fs=$('file').files;
-      var budget=Math.min(16000, Math.max(2000, (ctxTokens||4096)*2));
-      for(var i=0;i<fs.length;i++){ (function(file){
-        if(file.size>1000000){ setStatus('Файл > 1 МБ — слишком большой: '+file.name); return; }
-        var r=new FileReader();
-        r.onload=function(){
-          var t=String(r.result);
-          if(t.indexOf('\u0000')>=0){ setStatus('Бинарный файл пропущен: '+file.name); return; }
-          if(t.length>budget){ t=t.slice(0,budget)+'\n\n[... файл обрезан до '+budget+' символов; контекст '+ctxTokens+' токенов ...]'; setStatus('Файл обрезан: '+file.name); }
-          pending.push({name:file.name,text:t}); renderFiles();
-        };
-        r.readAsText(file);
-      })(fs[i]); }
+      for(var i=0;i<fs.length;i++){ addAttachment(fs[i]); }
       $('file').value='';
     };
     $('send').onclick=send;
@@ -407,6 +410,42 @@ def available_models():
         except Exception:
             pass
     return out
+
+
+def extract_text(name, data):
+    """Извлечь текст из загруженного файла: pdf (pypdf), docx (zip), иначе — текст."""
+    ext = os.path.splitext(str(name))[1].lower()
+    if ext == ".pdf":
+        try:
+            from pypdf import PdfReader
+        except Exception:
+            raise ValueError("PDF: не установлен pypdf (pip install pypdf)")
+        import io as _io
+        try:
+            reader = PdfReader(_io.BytesIO(data))
+            parts = [ (pg.extract_text() or "") for pg in reader.pages ]
+            return "\n".join(parts)
+        except Exception as e:
+            raise ValueError(f"PDF не читается: {e}")
+    if ext == ".docx":
+        import io as _io, zipfile, re as _re
+        try:
+            with zipfile.ZipFile(_io.BytesIO(data)) as z:
+                xml = z.read("word/document.xml").decode("utf-8", "ignore")
+            xml = _re.sub(r"</w:p>", "\n", xml)
+            return _re.sub(r"<[^>]+>", "", xml)
+        except Exception as e:
+            raise ValueError(f"DOCX не читается: {e}")
+    try:
+        txt = data.decode("utf-8")
+    except UnicodeDecodeError:
+        try:
+            txt = data.decode("latin-1")
+        except Exception:
+            raise ValueError("Бинарный файл (не текст)")
+    if "\x00" in txt:
+        raise ValueError("Бинарный файл (не текст)")
+    return txt
 
 
 def sanitize(messages):
@@ -666,6 +705,36 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:
                 print(f"[openai_server] save key failed: {e}", file=sys.stderr, flush=True)
             self._send_json(200, {"auth": True, "api_key": newk})
+            return
+        if path == "/api/extract":
+            if not self._same_origin():
+                self._send_json(403, {"error": {"message": "forbidden"}})
+                return
+            try:
+                n = int(self.headers.get("Content-Length", "0"))
+            except Exception:
+                n = 0
+            if n <= 0:
+                self._send_json(400, {"error": {"message": "empty body"}})
+                return
+            if n > 20_000_000:
+                self._send_json(413, {"error": {"message": "file too large (>20MB)"}})
+                return
+            data = self.rfile.read(n)
+            qs = parse_qs(urlparse(self.path).query)
+            name = (qs.get("name", ["file"])[0])[:200]
+            try:
+                text = extract_text(name, data)
+            except ValueError as e:
+                self._send_json(415, {"error": {"message": str(e)}})
+                return
+            except Exception as e:
+                self._send_json(500, {"error": {"message": f"extract error: {e}"}})
+                return
+            if not text.strip():
+                self._send_json(422, {"error": {"message": "Не удалось извлечь текст (возможно, скан/изображение — нужен OCR)"}})
+                return
+            self._send_json(200, {"name": name, "text": text, "chars": len(text)})
             return
         if not self._authorized():
             self._send_json(401, {"error": {"message": "unauthorized"}})
