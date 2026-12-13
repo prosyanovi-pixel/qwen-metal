@@ -81,6 +81,7 @@ UI_HTML = r'''<!doctype html>
   .row{display:flex;gap:8px;margin-top:10px;align-items:center;}
   .muted{color:var(--muted);font-size:13px;}
   @media (max-width:760px){ #sidebar{display:none;} }
+  .iconbtn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 12px;}
 </style></head>
 <body>
 <aside id="sidebar">
@@ -96,14 +97,14 @@ UI_HTML = r'''<!doctype html>
   <div id="topbar">
     <select id="model" title="модель (переключение при запросе)"></select>
     <div class="spacer"></div>
-    <button id="attach" title="прикрепить файл">Файл</button>
-    <input id="file" type="file" multiple style="display:none">
   </div>
   <div id="log"><div id="loginner"></div></div>
   <div id="filesbar"></div>
   <div id="wrapfooter">
     <div id="status"></div>
     <footer>
+      <button id="attach" class="iconbtn" title="Прикрепить файл"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.5l-7.8 7.8a5.5 5.5 0 1 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 1 1-2.6-2.6l7.8-7.8"/></svg></button>
+      <input id="file" type="file" multiple style="display:none">
       <textarea id="input" placeholder="Сообщение… (Enter — отправить, Shift+Enter — перенос)"></textarea>
       <button id="send" class="primary">Отправить</button>
     </footer>
@@ -137,7 +138,7 @@ UI_HTML = r'''<!doctype html>
 <script>
 (function(){
   var LS_CHATS='qc_chats', LS_MODEL='qc_model', LS_THEME='qc_theme';
-  var chats=[], currentId=null, pending=[], themeMode=localStorage.getItem(LS_THEME)||'auto', abortCtrl=null;
+  var chats=[], currentId=null, pending=[], themeMode=localStorage.getItem(LS_THEME)||'auto', abortCtrl=null, ctxTokens=4096;
   function $(id){return document.getElementById(id);}
   function uid(){return Math.random().toString(36).slice(2,10);}
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -303,16 +304,23 @@ UI_HTML = r'''<!doctype html>
     loadChats();
     if(!chats.length){ newChat(); } else { currentId=chats[0].id; renderChatList(); renderMessages(); }
     applyTheme();
+    fetch('/health').then(function(r){ return r.json(); }).then(function(h){ if(h && h.ctx) ctxTokens=h.ctx; }).catch(function(){});
     $('model').addEventListener('change', function(){ localStorage.setItem(LS_MODEL,$('model').value); });
     $('themesel').addEventListener('change', function(){ themeMode=$('themesel').value; localStorage.setItem(LS_THEME,themeMode); applyTheme(); });
     $('newchat').onclick=newChat;
     $('attach').onclick=function(){ $('file').click(); };
     $('file').onchange=function(){
       var fs=$('file').files;
+      var budget=Math.min(16000, Math.max(2000, (ctxTokens||4096)*2));
       for(var i=0;i<fs.length;i++){ (function(file){
-        if(file.size>300000){ setStatus('Файл слишком большой: '+file.name); return; }
+        if(file.size>1000000){ setStatus('Файл > 1 МБ — слишком большой: '+file.name); return; }
         var r=new FileReader();
-        r.onload=function(){ var t=String(r.result); if(t.indexOf('\u0000')>=0){ setStatus('Бинарный файл пропущен: '+file.name); return; } pending.push({name:file.name,text:t}); renderFiles(); setStatus(''); };
+        r.onload=function(){
+          var t=String(r.result);
+          if(t.indexOf('\u0000')>=0){ setStatus('Бинарный файл пропущен: '+file.name); return; }
+          if(t.length>budget){ t=t.slice(0,budget)+'\n\n[... файл обрезан до '+budget+' символов; контекст '+ctxTokens+' токенов ...]'; setStatus('Файл обрезан: '+file.name); }
+          pending.push({name:file.name,text:t}); renderFiles();
+        };
         r.readAsText(file);
       })(fs[i]); }
       $('file').value='';
@@ -470,21 +478,30 @@ class Backend:
         if len(ids) <= limit:
             return ids
 
-        # Сохраняем system (там RAG-фрагменты/персона), режем самую старую историю.
         system = [m for m in msgs if m["role"] == "system"]
         convo = [m for m in msgs if m["role"] != "system"]
-        last = ids
-        while convo:
+        # убираем старую историю, оставляя минимум последнее сообщение
+        while len(convo) > 1:
             ids = enc(system + convo)
-            last = ids
             if len(ids) <= limit:
                 return ids
             convo.pop(0)
-
-        # Остался только system — при необходимости урезаем его текст.
+        # одно последнее сообщение слишком большое (например, файл) — режем текст
+        if convo:
+            orig = str(convo[-1].get("content") or "")
+            text = orig
+            while text and len(enc(system + [{"role": convo[-1]["role"], "content": text + "\n[...обрезано]"}])) > limit:
+                text = text[: max(1, int(len(text) * 0.85))]
+            last = dict(convo[-1])
+            last["content"] = text + ("\n[...обрезано]" if len(text) < len(orig) else "")
+            convo = [last]
+            ids = enc(system + convo)
+            if len(ids) <= limit:
+                return ids
+        # остался только system — урезаем его
         sys_text = system[-1]["content"] if system else ""
         while sys_text and len(enc([{"role": "system", "content": sys_text}])) > limit:
-            sys_text = sys_text[: int(len(sys_text) * 0.8)]
+            sys_text = sys_text[: int(len(sys_text) * 0.85)]
         base = [{"role": "system", "content": sys_text}] if sys_text else []
         return enc(base + [{"role": "user", "content": "..."}])[-limit:]
 
