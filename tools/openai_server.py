@@ -12,6 +12,7 @@ apiKey любой непустой, model=qwen3b-int8.
 """
 import os, sys, json, time, argparse, threading, contextlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths  # noqa: E402
@@ -173,10 +174,7 @@ UI_HTML = r'''<!doctype html>
     $('clear').onclick=function(){ messages=[]; $('log').innerHTML=''; };
     $('input').addEventListener('keydown', function(e){ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(); } });
     fetch('/health').then(function(r){ return r.json(); }).then(function(h){
-      if(h.auth){
-        $('token').placeholder='API‑ключ обязателен';
-        if(!$('token').value.trim()){ $('status').textContent='Введите API‑ключ'; $('token').focus(); }
-      }
+      if(h.auth){ $('token').placeholder='API‑ключ (необязательно в браузере)'; }
     }).catch(function(){});
     applyTheme(); renderFiles(); refreshModels();
   });
@@ -345,7 +343,20 @@ class Handler(BaseHTTPRequestHandler):
         if not key:
             return True
         h = (self.headers.get("Authorization") or "").strip()
-        return h == f"Bearer {key}" or h == key
+        if h == f"Bearer {key}" or h == key:
+            return True
+        # Веб-чат на том же origin — без ручного ключа.
+        if (self.headers.get("Sec-Fetch-Site") or "").lower() == "same-origin":
+            return True
+        origin = self.headers.get("Origin")
+        host = self.headers.get("Host")
+        if origin and host:
+            try:
+                if urlparse(origin).netloc == host:
+                    return True
+            except Exception:
+                pass
+        return False
 
     def _cors(self):
         self.send_header("Access-Control-Allow-Origin", "*")
