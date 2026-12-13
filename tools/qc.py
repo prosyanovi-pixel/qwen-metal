@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""qc — минимальный opencode-подобный CLI поверх локального Metal-движка.
+
+Возможности MVP:
+  * интерактивный режим и one-shot;
+  * выбор модели через models/registry.json (/model, -m, $QC_MODEL);
+  * добавление файлов в контекст (/add, --file);
+  * переиспользование KV-кэша между ходами (через repl.Engine/Chat).
+
+Запуск:
+  qc
+  qc -m qwen1.5b-int8 "напиши функцию ..."
+  qc --file src/a.ts "..."
+"""
+import os
+import sys
+import argparse
+import contextlib
+
+os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+
+import paths
+
+# Импорт repl тянет transformers/torch (нужен только токенизатор) и печатает
+# безвредные предупреждения NumPy/OpenSSL. Гасим их на время импорта.
+with open(os.devnull, "w") as _devnull, contextlib.redirect_stderr(_devnull), contextlib.redirect_stdout(_devnull):
+    import repl  # noqa: E402  (Engine, Chat, токенизатор)
+
+REG_PATH = os.path.join(paths.MODELS, "registry.json")
+
+HELP = """команды:
+  /model [id]   показать список моделей или переключиться
+  /add <path>   добавить файл(ы) к следующему сообщению
+  /files        показать файлы, ожидающие отправки
+  /context      показать модель и состояние контекста
+  /reset        очистить диалог и файлы
+  /compact      очистить диалог, сохранив ожидающие файлы
+  /help         эта справка
+  /quit, /exit  выход
+"""
+
+
+def load_registry():
+    import json
+    with open(REG_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def files_block(paths_list):
+    if not paths_list:
+        return ""
+    parts = ["\n\nContext files:"]
+    for p in paths_list:
+        try:
+            with open(p, "r", encoding="utf-8", errors="replace") as f:
+                src = f.read()
+        except OSError as e:
+            parts.append(f"\n=== {p} (unreadable: {e}) ===")
+            continue
+        ext = os.path.splitext(p)[1].lstrip(".")
+        parts.append(f"\n=== {p} ===\n```{ext}\n{src}\n```")
+    return "".join(parts)
+
+
+class Qc:
+    def __init__(self, reg, model_id, ctx, gen, temp, topk, topp):
+        self.reg = reg
+        self.ctx = ctx
+        self.gen = gen
+        self.temp = temp
+        self.topk = topk
+        self.topp = topp
+        self.files = []
+        self.eng = None
+        self._start(model_id)
+
+    def _start(self, model_id):
+        models = self.reg.get("models", {})
+        if model_id not in models:
+            avail = ", ".join(models) or "-"
+            print(f"неизвестная модель: {model_id}; доступно: {avail}", file=sys.stderr)
+            sys.exit(2)
+        self.model_id = model_id
+        self.meta = models[model_id]
+        self.eng = repl.Engine(self.meta["manifest"], self.meta["bin"], self.ctx, self.meta.get("config"))
+        self.chat = repl.Chat(self.eng)
+
+    def label(self):
+        return self.meta.get("label", self.model_id)
+
+    def switch(self, model_id):
+        if model_id == self.model_id:
+            print(f"[model] уже выбрана: {self.label()}")
+            return
+        try:
+            self.eng.close()
+        except Exception:
+            pass
+        self._start(model_id)
+        print(f"[model] {self.label()}")
+
+    def add_files(self, items):
+        for p in items:
+            if os.path.isfile(p):
+                self.files.append(p)
+                print(f"[add] {p}")
+            else:
+                print(f"[add] пропуск (не файл): {p}", file=sys.stderr)
+
+    def ask(self, text):
+        block = ""
+        if self.files:
+            block = files_block(self.files)
+            self.files = []
+        return self.chat.turn(text + block, maxn=self.gen, temp=self.temp,
+                              topk=self.topk, topp=self.topp)
+
+    def reset(self):
+        self.eng.reset()
+        self.chat = repl.Chat(self.eng)
+        self.files = []
+        print("[reset]")
+
+    def compact(self):
+        self.eng.reset()
+        self.chat = repl.Chat(self.eng)
+        print("[compact] диалог очищен, файлы сохранены")
+
+    def info(self):
+        print(f"модель : {self.label()} ({self.model_id})")
+        print(f"ctx    : {self.ctx}   max_new: {self.gen}   temp: {self.temp}   top-k: {self.topk}   top-p: {self.topp}")
+        print(f"файлы  : {', '.join(self.files) if self.files else '-'}")
+        print(f"fed    : {len(self.chat.fed)} токенов в KV-кэше")
+
+
+def do_slash(qc, line):
+    parts = line.strip().split()
+    cmd = parts[0]
+    args = parts[1:]
+    if cmd in ("/quit", "/exit"):
+        return False
+    if cmd == "/help":
+        print(HELP)
+    elif cmd == "/model":
+        if not args:
+            print("доступные модели:")
+            for mid, m in qc.reg.get("models", {}).items():
+                mark = "*" if mid == qc.model_id else " "
+                print(f" {mark} {mid}  —  {m.get('label', '')}")
+        else:
+            qc.switch(args[0])
+    elif cmd == "/add":
+        if not args:
+            print("usage: /add <path> [path...]")
+        else:
+            qc.add_files(args)
+    elif cmd == "/files":
+        print("\n".join(qc.files) if qc.files else "(нет ожидающих файлов)")
+    elif cmd == "/context":
+        qc.info()
+    elif cmd == "/reset":
+        qc.reset()
+    elif cmd == "/compact":
+        qc.compact()
+    else:
+        print(f"неизвестная команда: {cmd}; /help — справка")
+    return True
+
+
+def interactive(qc):
+    print(f"qc — {qc.label()}")
+    print("введите /help для списка команд\n")
+    while True:
+        try:
+            line = input("qc> ")
+        except EOFError:
+            print()
+            break
+        except KeyboardInterrupt:
+            print("\n(прервано, /quit для выхода)")
+            continue
+        line = line.strip()
+        if not line:
+            continue
+        if line.startswith("/"):
+            if not do_slash(qc, line):
+                break
+            continue
+        try:
+            qc.ask(line)
+        except KeyboardInterrupt:
+            print("\n(генерация прервана)")
+        print()
+    try:
+        qc.eng.close()
+    except Exception:
+        pass
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="qc", description="Локальный кодинг-CLI поверх Metal-движка")
+    ap.add_argument("prompt", nargs="*", help="запрос (если задан — one-shot и выход)")
+    ap.add_argument("-m", "--model", default=os.environ.get("QC_MODEL"), help="id модели из registry.json")
+    ap.add_argument("--file", action="append", default=[], help="файл в контекст (можно несколько раз)")
+    ap.add_argument("--ctx", type=int, default=2048)
+    ap.add_argument("--gen", type=int, default=256)
+    ap.add_argument("--temp", type=float, default=0.2)
+    ap.add_argument("--topk", type=int, default=50)
+    ap.add_argument("--topp", type=float, default=0.9)
+    args = ap.parse_args()
+
+    reg = load_registry()
+    model_id = args.model or reg.get("default")
+    if not model_id:
+        print("в registry.json нет default и не задан -m", file=sys.stderr)
+        sys.exit(2)
+
+    qc = Qc(reg, model_id, args.ctx, args.gen, args.temp, args.topk, args.topp)
+
+    if args.prompt:
+        qc.add_files(args.file)
+        qc.ask(" ".join(args.prompt))
+        print()
+        qc.eng.close()
+    else:
+        if args.file:
+            qc.add_files(args.file)
+        interactive(qc)
+
+
+if __name__ == "__main__":
+    main()

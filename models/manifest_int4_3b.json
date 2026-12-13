@@ -1,0 +1,6691 @@
+[
+ {
+  "name": "model.embed_tokens.weight",
+  "offset": 0,
+  "nbytes": 155582464,
+  "shape": [
+   151936,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.embed_tokens.weight.scale",
+  "offset": 155582464,
+  "nbytes": 19447808,
+  "shape": [
+   151936,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.0.input_layernorm.weight",
+  "offset": 175030272,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.0.mlp.down_proj.weight",
+  "offset": 175034368,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.0.mlp.down_proj.weight.scale",
+  "offset": 186306560,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.0.mlp.gate_proj.weight",
+  "offset": 187715584,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.0.mlp.gate_proj.weight.scale",
+  "offset": 198987776,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.0.mlp.up_proj.weight",
+  "offset": 200396800,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.0.mlp.up_proj.weight.scale",
+  "offset": 211668992,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.0.post_attention_layernorm.weight",
+  "offset": 213078016,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.0.self_attn.k_proj.bias",
+  "offset": 213082112,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.0.self_attn.k_proj.weight",
+  "offset": 213082624,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.0.self_attn.k_proj.weight.scale",
+  "offset": 213344768,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.0.self_attn.o_proj.weight",
+  "offset": 213377536,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.0.self_attn.o_proj.weight.scale",
+  "offset": 215474688,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.0.self_attn.q_proj.bias",
+  "offset": 215736832,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.0.self_attn.q_proj.weight",
+  "offset": 215740928,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.0.self_attn.q_proj.weight.scale",
+  "offset": 217838080,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.0.self_attn.v_proj.bias",
+  "offset": 218100224,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.0.self_attn.v_proj.weight",
+  "offset": 218100736,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.0.self_attn.v_proj.weight.scale",
+  "offset": 218362880,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.1.input_layernorm.weight",
+  "offset": 218395648,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.1.mlp.down_proj.weight",
+  "offset": 218399744,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.1.mlp.down_proj.weight.scale",
+  "offset": 229671936,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.1.mlp.gate_proj.weight",
+  "offset": 231080960,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.1.mlp.gate_proj.weight.scale",
+  "offset": 242353152,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.1.mlp.up_proj.weight",
+  "offset": 243762176,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.1.mlp.up_proj.weight.scale",
+  "offset": 255034368,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.1.post_attention_layernorm.weight",
+  "offset": 256443392,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.1.self_attn.k_proj.bias",
+  "offset": 256447488,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.1.self_attn.k_proj.weight",
+  "offset": 256448000,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.1.self_attn.k_proj.weight.scale",
+  "offset": 256710144,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.1.self_attn.o_proj.weight",
+  "offset": 256742912,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.1.self_attn.o_proj.weight.scale",
+  "offset": 258840064,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.1.self_attn.q_proj.bias",
+  "offset": 259102208,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.1.self_attn.q_proj.weight",
+  "offset": 259106304,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.1.self_attn.q_proj.weight.scale",
+  "offset": 261203456,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.1.self_attn.v_proj.bias",
+  "offset": 261465600,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.1.self_attn.v_proj.weight",
+  "offset": 261466112,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.1.self_attn.v_proj.weight.scale",
+  "offset": 261728256,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.10.input_layernorm.weight",
+  "offset": 261761024,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.10.mlp.down_proj.weight",
+  "offset": 261765120,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.10.mlp.down_proj.weight.scale",
+  "offset": 273037312,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.10.mlp.gate_proj.weight",
+  "offset": 274446336,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.10.mlp.gate_proj.weight.scale",
+  "offset": 285718528,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.10.mlp.up_proj.weight",
+  "offset": 287127552,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.10.mlp.up_proj.weight.scale",
+  "offset": 298399744,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.10.post_attention_layernorm.weight",
+  "offset": 299808768,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.10.self_attn.k_proj.bias",
+  "offset": 299812864,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.10.self_attn.k_proj.weight",
+  "offset": 299813376,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.10.self_attn.k_proj.weight.scale",
+  "offset": 300075520,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.10.self_attn.o_proj.weight",
+  "offset": 300108288,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.10.self_attn.o_proj.weight.scale",
+  "offset": 302205440,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.10.self_attn.q_proj.bias",
+  "offset": 302467584,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.10.self_attn.q_proj.weight",
+  "offset": 302471680,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.10.self_attn.q_proj.weight.scale",
+  "offset": 304568832,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.10.self_attn.v_proj.bias",
+  "offset": 304830976,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.10.self_attn.v_proj.weight",
+  "offset": 304831488,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.10.self_attn.v_proj.weight.scale",
+  "offset": 305093632,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.11.input_layernorm.weight",
+  "offset": 305126400,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.11.mlp.down_proj.weight",
+  "offset": 305130496,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.11.mlp.down_proj.weight.scale",
+  "offset": 316402688,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.11.mlp.gate_proj.weight",
+  "offset": 317811712,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.11.mlp.gate_proj.weight.scale",
+  "offset": 329083904,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.11.mlp.up_proj.weight",
+  "offset": 330492928,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.11.mlp.up_proj.weight.scale",
+  "offset": 341765120,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.11.post_attention_layernorm.weight",
+  "offset": 343174144,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.11.self_attn.k_proj.bias",
+  "offset": 343178240,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.11.self_attn.k_proj.weight",
+  "offset": 343178752,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.11.self_attn.k_proj.weight.scale",
+  "offset": 343440896,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.11.self_attn.o_proj.weight",
+  "offset": 343473664,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.11.self_attn.o_proj.weight.scale",
+  "offset": 345570816,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.11.self_attn.q_proj.bias",
+  "offset": 345832960,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.11.self_attn.q_proj.weight",
+  "offset": 345837056,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.11.self_attn.q_proj.weight.scale",
+  "offset": 347934208,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.11.self_attn.v_proj.bias",
+  "offset": 348196352,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.11.self_attn.v_proj.weight",
+  "offset": 348196864,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.11.self_attn.v_proj.weight.scale",
+  "offset": 348459008,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.12.input_layernorm.weight",
+  "offset": 348491776,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.12.mlp.down_proj.weight",
+  "offset": 348495872,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.12.mlp.down_proj.weight.scale",
+  "offset": 359768064,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.12.mlp.gate_proj.weight",
+  "offset": 361177088,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.12.mlp.gate_proj.weight.scale",
+  "offset": 372449280,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.12.mlp.up_proj.weight",
+  "offset": 373858304,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.12.mlp.up_proj.weight.scale",
+  "offset": 385130496,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.12.post_attention_layernorm.weight",
+  "offset": 386539520,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.12.self_attn.k_proj.bias",
+  "offset": 386543616,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.12.self_attn.k_proj.weight",
+  "offset": 386544128,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.12.self_attn.k_proj.weight.scale",
+  "offset": 386806272,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.12.self_attn.o_proj.weight",
+  "offset": 386839040,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.12.self_attn.o_proj.weight.scale",
+  "offset": 388936192,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.12.self_attn.q_proj.bias",
+  "offset": 389198336,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.12.self_attn.q_proj.weight",
+  "offset": 389202432,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.12.self_attn.q_proj.weight.scale",
+  "offset": 391299584,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.12.self_attn.v_proj.bias",
+  "offset": 391561728,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.12.self_attn.v_proj.weight",
+  "offset": 391562240,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.12.self_attn.v_proj.weight.scale",
+  "offset": 391824384,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.13.input_layernorm.weight",
+  "offset": 391857152,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.13.mlp.down_proj.weight",
+  "offset": 391861248,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.13.mlp.down_proj.weight.scale",
+  "offset": 403133440,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.13.mlp.gate_proj.weight",
+  "offset": 404542464,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.13.mlp.gate_proj.weight.scale",
+  "offset": 415814656,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.13.mlp.up_proj.weight",
+  "offset": 417223680,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.13.mlp.up_proj.weight.scale",
+  "offset": 428495872,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.13.post_attention_layernorm.weight",
+  "offset": 429904896,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.13.self_attn.k_proj.bias",
+  "offset": 429908992,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.13.self_attn.k_proj.weight",
+  "offset": 429909504,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.13.self_attn.k_proj.weight.scale",
+  "offset": 430171648,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.13.self_attn.o_proj.weight",
+  "offset": 430204416,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.13.self_attn.o_proj.weight.scale",
+  "offset": 432301568,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.13.self_attn.q_proj.bias",
+  "offset": 432563712,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.13.self_attn.q_proj.weight",
+  "offset": 432567808,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.13.self_attn.q_proj.weight.scale",
+  "offset": 434664960,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.13.self_attn.v_proj.bias",
+  "offset": 434927104,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.13.self_attn.v_proj.weight",
+  "offset": 434927616,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.13.self_attn.v_proj.weight.scale",
+  "offset": 435189760,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.14.input_layernorm.weight",
+  "offset": 435222528,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.14.mlp.down_proj.weight",
+  "offset": 435226624,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.14.mlp.down_proj.weight.scale",
+  "offset": 446498816,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.14.mlp.gate_proj.weight",
+  "offset": 447907840,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.14.mlp.gate_proj.weight.scale",
+  "offset": 459180032,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.14.mlp.up_proj.weight",
+  "offset": 460589056,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.14.mlp.up_proj.weight.scale",
+  "offset": 471861248,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.14.post_attention_layernorm.weight",
+  "offset": 473270272,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.14.self_attn.k_proj.bias",
+  "offset": 473274368,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.14.self_attn.k_proj.weight",
+  "offset": 473274880,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.14.self_attn.k_proj.weight.scale",
+  "offset": 473537024,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.14.self_attn.o_proj.weight",
+  "offset": 473569792,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.14.self_attn.o_proj.weight.scale",
+  "offset": 475666944,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.14.self_attn.q_proj.bias",
+  "offset": 475929088,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.14.self_attn.q_proj.weight",
+  "offset": 475933184,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.14.self_attn.q_proj.weight.scale",
+  "offset": 478030336,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.14.self_attn.v_proj.bias",
+  "offset": 478292480,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.14.self_attn.v_proj.weight",
+  "offset": 478292992,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.14.self_attn.v_proj.weight.scale",
+  "offset": 478555136,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.15.input_layernorm.weight",
+  "offset": 478587904,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.15.mlp.down_proj.weight",
+  "offset": 478592000,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.15.mlp.down_proj.weight.scale",
+  "offset": 489864192,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.15.mlp.gate_proj.weight",
+  "offset": 491273216,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.15.mlp.gate_proj.weight.scale",
+  "offset": 502545408,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.15.mlp.up_proj.weight",
+  "offset": 503954432,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.15.mlp.up_proj.weight.scale",
+  "offset": 515226624,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.15.post_attention_layernorm.weight",
+  "offset": 516635648,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.15.self_attn.k_proj.bias",
+  "offset": 516639744,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.15.self_attn.k_proj.weight",
+  "offset": 516640256,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.15.self_attn.k_proj.weight.scale",
+  "offset": 516902400,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.15.self_attn.o_proj.weight",
+  "offset": 516935168,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.15.self_attn.o_proj.weight.scale",
+  "offset": 519032320,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.15.self_attn.q_proj.bias",
+  "offset": 519294464,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.15.self_attn.q_proj.weight",
+  "offset": 519298560,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.15.self_attn.q_proj.weight.scale",
+  "offset": 521395712,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.15.self_attn.v_proj.bias",
+  "offset": 521657856,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.15.self_attn.v_proj.weight",
+  "offset": 521658368,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.15.self_attn.v_proj.weight.scale",
+  "offset": 521920512,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.16.input_layernorm.weight",
+  "offset": 521953280,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.16.mlp.down_proj.weight",
+  "offset": 521957376,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.16.mlp.down_proj.weight.scale",
+  "offset": 533229568,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.16.mlp.gate_proj.weight",
+  "offset": 534638592,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.16.mlp.gate_proj.weight.scale",
+  "offset": 545910784,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.16.mlp.up_proj.weight",
+  "offset": 547319808,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.16.mlp.up_proj.weight.scale",
+  "offset": 558592000,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.16.post_attention_layernorm.weight",
+  "offset": 560001024,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.16.self_attn.k_proj.bias",
+  "offset": 560005120,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.16.self_attn.k_proj.weight",
+  "offset": 560005632,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.16.self_attn.k_proj.weight.scale",
+  "offset": 560267776,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.16.self_attn.o_proj.weight",
+  "offset": 560300544,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.16.self_attn.o_proj.weight.scale",
+  "offset": 562397696,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.16.self_attn.q_proj.bias",
+  "offset": 562659840,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.16.self_attn.q_proj.weight",
+  "offset": 562663936,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.16.self_attn.q_proj.weight.scale",
+  "offset": 564761088,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.16.self_attn.v_proj.bias",
+  "offset": 565023232,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.16.self_attn.v_proj.weight",
+  "offset": 565023744,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.16.self_attn.v_proj.weight.scale",
+  "offset": 565285888,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.17.input_layernorm.weight",
+  "offset": 565318656,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.17.mlp.down_proj.weight",
+  "offset": 565322752,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.17.mlp.down_proj.weight.scale",
+  "offset": 576594944,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.17.mlp.gate_proj.weight",
+  "offset": 578003968,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.17.mlp.gate_proj.weight.scale",
+  "offset": 589276160,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.17.mlp.up_proj.weight",
+  "offset": 590685184,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.17.mlp.up_proj.weight.scale",
+  "offset": 601957376,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.17.post_attention_layernorm.weight",
+  "offset": 603366400,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.17.self_attn.k_proj.bias",
+  "offset": 603370496,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.17.self_attn.k_proj.weight",
+  "offset": 603371008,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.17.self_attn.k_proj.weight.scale",
+  "offset": 603633152,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.17.self_attn.o_proj.weight",
+  "offset": 603665920,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.17.self_attn.o_proj.weight.scale",
+  "offset": 605763072,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.17.self_attn.q_proj.bias",
+  "offset": 606025216,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.17.self_attn.q_proj.weight",
+  "offset": 606029312,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.17.self_attn.q_proj.weight.scale",
+  "offset": 608126464,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.17.self_attn.v_proj.bias",
+  "offset": 608388608,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.17.self_attn.v_proj.weight",
+  "offset": 608389120,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.17.self_attn.v_proj.weight.scale",
+  "offset": 608651264,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.18.input_layernorm.weight",
+  "offset": 608684032,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.18.mlp.down_proj.weight",
+  "offset": 608688128,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.18.mlp.down_proj.weight.scale",
+  "offset": 619960320,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.18.mlp.gate_proj.weight",
+  "offset": 621369344,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.18.mlp.gate_proj.weight.scale",
+  "offset": 632641536,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.18.mlp.up_proj.weight",
+  "offset": 634050560,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.18.mlp.up_proj.weight.scale",
+  "offset": 645322752,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.18.post_attention_layernorm.weight",
+  "offset": 646731776,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.18.self_attn.k_proj.bias",
+  "offset": 646735872,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.18.self_attn.k_proj.weight",
+  "offset": 646736384,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.18.self_attn.k_proj.weight.scale",
+  "offset": 646998528,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.18.self_attn.o_proj.weight",
+  "offset": 647031296,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.18.self_attn.o_proj.weight.scale",
+  "offset": 649128448,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.18.self_attn.q_proj.bias",
+  "offset": 649390592,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.18.self_attn.q_proj.weight",
+  "offset": 649394688,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.18.self_attn.q_proj.weight.scale",
+  "offset": 651491840,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.18.self_attn.v_proj.bias",
+  "offset": 651753984,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.18.self_attn.v_proj.weight",
+  "offset": 651754496,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.18.self_attn.v_proj.weight.scale",
+  "offset": 652016640,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.19.input_layernorm.weight",
+  "offset": 652049408,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.19.mlp.down_proj.weight",
+  "offset": 652053504,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.19.mlp.down_proj.weight.scale",
+  "offset": 663325696,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.19.mlp.gate_proj.weight",
+  "offset": 664734720,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.19.mlp.gate_proj.weight.scale",
+  "offset": 676006912,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.19.mlp.up_proj.weight",
+  "offset": 677415936,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.19.mlp.up_proj.weight.scale",
+  "offset": 688688128,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.19.post_attention_layernorm.weight",
+  "offset": 690097152,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.19.self_attn.k_proj.bias",
+  "offset": 690101248,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.19.self_attn.k_proj.weight",
+  "offset": 690101760,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.19.self_attn.k_proj.weight.scale",
+  "offset": 690363904,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.19.self_attn.o_proj.weight",
+  "offset": 690396672,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.19.self_attn.o_proj.weight.scale",
+  "offset": 692493824,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.19.self_attn.q_proj.bias",
+  "offset": 692755968,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.19.self_attn.q_proj.weight",
+  "offset": 692760064,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.19.self_attn.q_proj.weight.scale",
+  "offset": 694857216,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.19.self_attn.v_proj.bias",
+  "offset": 695119360,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.19.self_attn.v_proj.weight",
+  "offset": 695119872,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.19.self_attn.v_proj.weight.scale",
+  "offset": 695382016,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.2.input_layernorm.weight",
+  "offset": 695414784,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.2.mlp.down_proj.weight",
+  "offset": 695418880,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.2.mlp.down_proj.weight.scale",
+  "offset": 706691072,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.2.mlp.gate_proj.weight",
+  "offset": 708100096,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.2.mlp.gate_proj.weight.scale",
+  "offset": 719372288,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.2.mlp.up_proj.weight",
+  "offset": 720781312,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.2.mlp.up_proj.weight.scale",
+  "offset": 732053504,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.2.post_attention_layernorm.weight",
+  "offset": 733462528,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.2.self_attn.k_proj.bias",
+  "offset": 733466624,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.2.self_attn.k_proj.weight",
+  "offset": 733467136,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.2.self_attn.k_proj.weight.scale",
+  "offset": 733729280,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.2.self_attn.o_proj.weight",
+  "offset": 733762048,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.2.self_attn.o_proj.weight.scale",
+  "offset": 735859200,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.2.self_attn.q_proj.bias",
+  "offset": 736121344,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.2.self_attn.q_proj.weight",
+  "offset": 736125440,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.2.self_attn.q_proj.weight.scale",
+  "offset": 738222592,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.2.self_attn.v_proj.bias",
+  "offset": 738484736,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.2.self_attn.v_proj.weight",
+  "offset": 738485248,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.2.self_attn.v_proj.weight.scale",
+  "offset": 738747392,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.20.input_layernorm.weight",
+  "offset": 738780160,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.20.mlp.down_proj.weight",
+  "offset": 738784256,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.20.mlp.down_proj.weight.scale",
+  "offset": 750056448,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.20.mlp.gate_proj.weight",
+  "offset": 751465472,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.20.mlp.gate_proj.weight.scale",
+  "offset": 762737664,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.20.mlp.up_proj.weight",
+  "offset": 764146688,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.20.mlp.up_proj.weight.scale",
+  "offset": 775418880,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.20.post_attention_layernorm.weight",
+  "offset": 776827904,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.20.self_attn.k_proj.bias",
+  "offset": 776832000,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.20.self_attn.k_proj.weight",
+  "offset": 776832512,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.20.self_attn.k_proj.weight.scale",
+  "offset": 777094656,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.20.self_attn.o_proj.weight",
+  "offset": 777127424,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.20.self_attn.o_proj.weight.scale",
+  "offset": 779224576,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.20.self_attn.q_proj.bias",
+  "offset": 779486720,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.20.self_attn.q_proj.weight",
+  "offset": 779490816,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.20.self_attn.q_proj.weight.scale",
+  "offset": 781587968,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.20.self_attn.v_proj.bias",
+  "offset": 781850112,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.20.self_attn.v_proj.weight",
+  "offset": 781850624,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.20.self_attn.v_proj.weight.scale",
+  "offset": 782112768,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.21.input_layernorm.weight",
+  "offset": 782145536,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.21.mlp.down_proj.weight",
+  "offset": 782149632,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.21.mlp.down_proj.weight.scale",
+  "offset": 793421824,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.21.mlp.gate_proj.weight",
+  "offset": 794830848,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.21.mlp.gate_proj.weight.scale",
+  "offset": 806103040,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.21.mlp.up_proj.weight",
+  "offset": 807512064,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.21.mlp.up_proj.weight.scale",
+  "offset": 818784256,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.21.post_attention_layernorm.weight",
+  "offset": 820193280,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.21.self_attn.k_proj.bias",
+  "offset": 820197376,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.21.self_attn.k_proj.weight",
+  "offset": 820197888,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.21.self_attn.k_proj.weight.scale",
+  "offset": 820460032,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.21.self_attn.o_proj.weight",
+  "offset": 820492800,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.21.self_attn.o_proj.weight.scale",
+  "offset": 822589952,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.21.self_attn.q_proj.bias",
+  "offset": 822852096,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.21.self_attn.q_proj.weight",
+  "offset": 822856192,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.21.self_attn.q_proj.weight.scale",
+  "offset": 824953344,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.21.self_attn.v_proj.bias",
+  "offset": 825215488,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.21.self_attn.v_proj.weight",
+  "offset": 825216000,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.21.self_attn.v_proj.weight.scale",
+  "offset": 825478144,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.22.input_layernorm.weight",
+  "offset": 825510912,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.22.mlp.down_proj.weight",
+  "offset": 825515008,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.22.mlp.down_proj.weight.scale",
+  "offset": 836787200,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.22.mlp.gate_proj.weight",
+  "offset": 838196224,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.22.mlp.gate_proj.weight.scale",
+  "offset": 849468416,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.22.mlp.up_proj.weight",
+  "offset": 850877440,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.22.mlp.up_proj.weight.scale",
+  "offset": 862149632,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.22.post_attention_layernorm.weight",
+  "offset": 863558656,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.22.self_attn.k_proj.bias",
+  "offset": 863562752,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.22.self_attn.k_proj.weight",
+  "offset": 863563264,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.22.self_attn.k_proj.weight.scale",
+  "offset": 863825408,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.22.self_attn.o_proj.weight",
+  "offset": 863858176,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.22.self_attn.o_proj.weight.scale",
+  "offset": 865955328,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.22.self_attn.q_proj.bias",
+  "offset": 866217472,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.22.self_attn.q_proj.weight",
+  "offset": 866221568,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.22.self_attn.q_proj.weight.scale",
+  "offset": 868318720,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.22.self_attn.v_proj.bias",
+  "offset": 868580864,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.22.self_attn.v_proj.weight",
+  "offset": 868581376,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.22.self_attn.v_proj.weight.scale",
+  "offset": 868843520,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.23.input_layernorm.weight",
+  "offset": 868876288,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.23.mlp.down_proj.weight",
+  "offset": 868880384,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.23.mlp.down_proj.weight.scale",
+  "offset": 880152576,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.23.mlp.gate_proj.weight",
+  "offset": 881561600,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.23.mlp.gate_proj.weight.scale",
+  "offset": 892833792,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.23.mlp.up_proj.weight",
+  "offset": 894242816,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.23.mlp.up_proj.weight.scale",
+  "offset": 905515008,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.23.post_attention_layernorm.weight",
+  "offset": 906924032,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.23.self_attn.k_proj.bias",
+  "offset": 906928128,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.23.self_attn.k_proj.weight",
+  "offset": 906928640,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.23.self_attn.k_proj.weight.scale",
+  "offset": 907190784,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.23.self_attn.o_proj.weight",
+  "offset": 907223552,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.23.self_attn.o_proj.weight.scale",
+  "offset": 909320704,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.23.self_attn.q_proj.bias",
+  "offset": 909582848,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.23.self_attn.q_proj.weight",
+  "offset": 909586944,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.23.self_attn.q_proj.weight.scale",
+  "offset": 911684096,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.23.self_attn.v_proj.bias",
+  "offset": 911946240,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.23.self_attn.v_proj.weight",
+  "offset": 911946752,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.23.self_attn.v_proj.weight.scale",
+  "offset": 912208896,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.24.input_layernorm.weight",
+  "offset": 912241664,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.24.mlp.down_proj.weight",
+  "offset": 912245760,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.24.mlp.down_proj.weight.scale",
+  "offset": 923517952,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.24.mlp.gate_proj.weight",
+  "offset": 924926976,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.24.mlp.gate_proj.weight.scale",
+  "offset": 936199168,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.24.mlp.up_proj.weight",
+  "offset": 937608192,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.24.mlp.up_proj.weight.scale",
+  "offset": 948880384,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.24.post_attention_layernorm.weight",
+  "offset": 950289408,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.24.self_attn.k_proj.bias",
+  "offset": 950293504,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.24.self_attn.k_proj.weight",
+  "offset": 950294016,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.24.self_attn.k_proj.weight.scale",
+  "offset": 950556160,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.24.self_attn.o_proj.weight",
+  "offset": 950588928,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.24.self_attn.o_proj.weight.scale",
+  "offset": 952686080,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.24.self_attn.q_proj.bias",
+  "offset": 952948224,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.24.self_attn.q_proj.weight",
+  "offset": 952952320,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.24.self_attn.q_proj.weight.scale",
+  "offset": 955049472,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.24.self_attn.v_proj.bias",
+  "offset": 955311616,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.24.self_attn.v_proj.weight",
+  "offset": 955312128,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.24.self_attn.v_proj.weight.scale",
+  "offset": 955574272,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.25.input_layernorm.weight",
+  "offset": 955607040,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.25.mlp.down_proj.weight",
+  "offset": 955611136,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.25.mlp.down_proj.weight.scale",
+  "offset": 966883328,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.25.mlp.gate_proj.weight",
+  "offset": 968292352,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.25.mlp.gate_proj.weight.scale",
+  "offset": 979564544,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.25.mlp.up_proj.weight",
+  "offset": 980973568,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.25.mlp.up_proj.weight.scale",
+  "offset": 992245760,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.25.post_attention_layernorm.weight",
+  "offset": 993654784,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.25.self_attn.k_proj.bias",
+  "offset": 993658880,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.25.self_attn.k_proj.weight",
+  "offset": 993659392,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.25.self_attn.k_proj.weight.scale",
+  "offset": 993921536,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.25.self_attn.o_proj.weight",
+  "offset": 993954304,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.25.self_attn.o_proj.weight.scale",
+  "offset": 996051456,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.25.self_attn.q_proj.bias",
+  "offset": 996313600,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.25.self_attn.q_proj.weight",
+  "offset": 996317696,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.25.self_attn.q_proj.weight.scale",
+  "offset": 998414848,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.25.self_attn.v_proj.bias",
+  "offset": 998676992,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.25.self_attn.v_proj.weight",
+  "offset": 998677504,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.25.self_attn.v_proj.weight.scale",
+  "offset": 998939648,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.26.input_layernorm.weight",
+  "offset": 998972416,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.26.mlp.down_proj.weight",
+  "offset": 998976512,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.26.mlp.down_proj.weight.scale",
+  "offset": 1010248704,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.26.mlp.gate_proj.weight",
+  "offset": 1011657728,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.26.mlp.gate_proj.weight.scale",
+  "offset": 1022929920,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.26.mlp.up_proj.weight",
+  "offset": 1024338944,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.26.mlp.up_proj.weight.scale",
+  "offset": 1035611136,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.26.post_attention_layernorm.weight",
+  "offset": 1037020160,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.26.self_attn.k_proj.bias",
+  "offset": 1037024256,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.26.self_attn.k_proj.weight",
+  "offset": 1037024768,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.26.self_attn.k_proj.weight.scale",
+  "offset": 1037286912,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.26.self_attn.o_proj.weight",
+  "offset": 1037319680,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.26.self_attn.o_proj.weight.scale",
+  "offset": 1039416832,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.26.self_attn.q_proj.bias",
+  "offset": 1039678976,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.26.self_attn.q_proj.weight",
+  "offset": 1039683072,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.26.self_attn.q_proj.weight.scale",
+  "offset": 1041780224,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.26.self_attn.v_proj.bias",
+  "offset": 1042042368,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.26.self_attn.v_proj.weight",
+  "offset": 1042042880,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.26.self_attn.v_proj.weight.scale",
+  "offset": 1042305024,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.27.input_layernorm.weight",
+  "offset": 1042337792,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.27.mlp.down_proj.weight",
+  "offset": 1042341888,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.27.mlp.down_proj.weight.scale",
+  "offset": 1053614080,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.27.mlp.gate_proj.weight",
+  "offset": 1055023104,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.27.mlp.gate_proj.weight.scale",
+  "offset": 1066295296,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.27.mlp.up_proj.weight",
+  "offset": 1067704320,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.27.mlp.up_proj.weight.scale",
+  "offset": 1078976512,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.27.post_attention_layernorm.weight",
+  "offset": 1080385536,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.27.self_attn.k_proj.bias",
+  "offset": 1080389632,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.27.self_attn.k_proj.weight",
+  "offset": 1080390144,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.27.self_attn.k_proj.weight.scale",
+  "offset": 1080652288,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.27.self_attn.o_proj.weight",
+  "offset": 1080685056,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.27.self_attn.o_proj.weight.scale",
+  "offset": 1082782208,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.27.self_attn.q_proj.bias",
+  "offset": 1083044352,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.27.self_attn.q_proj.weight",
+  "offset": 1083048448,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.27.self_attn.q_proj.weight.scale",
+  "offset": 1085145600,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.27.self_attn.v_proj.bias",
+  "offset": 1085407744,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.27.self_attn.v_proj.weight",
+  "offset": 1085408256,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.27.self_attn.v_proj.weight.scale",
+  "offset": 1085670400,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.28.self_attn.k_proj.bias",
+  "offset": 1085703168,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.28.self_attn.k_proj.weight",
+  "offset": 1085703680,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.28.self_attn.k_proj.weight.scale",
+  "offset": 1085965824,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.28.self_attn.o_proj.weight",
+  "offset": 1085998592,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.28.self_attn.o_proj.weight.scale",
+  "offset": 1088095744,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.28.self_attn.q_proj.bias",
+  "offset": 1088357888,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.28.self_attn.q_proj.weight",
+  "offset": 1088361984,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.28.self_attn.q_proj.weight.scale",
+  "offset": 1090459136,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.28.self_attn.v_proj.bias",
+  "offset": 1090721280,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.28.self_attn.v_proj.weight",
+  "offset": 1090721792,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.28.self_attn.v_proj.weight.scale",
+  "offset": 1090983936,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.3.input_layernorm.weight",
+  "offset": 1091016704,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.3.mlp.down_proj.weight",
+  "offset": 1091020800,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.3.mlp.down_proj.weight.scale",
+  "offset": 1102292992,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.3.mlp.gate_proj.weight",
+  "offset": 1103702016,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.3.mlp.gate_proj.weight.scale",
+  "offset": 1114974208,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.3.mlp.up_proj.weight",
+  "offset": 1116383232,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.3.mlp.up_proj.weight.scale",
+  "offset": 1127655424,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.3.post_attention_layernorm.weight",
+  "offset": 1129064448,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.3.self_attn.k_proj.bias",
+  "offset": 1129068544,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.3.self_attn.k_proj.weight",
+  "offset": 1129069056,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.3.self_attn.k_proj.weight.scale",
+  "offset": 1129331200,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.3.self_attn.o_proj.weight",
+  "offset": 1129363968,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.3.self_attn.o_proj.weight.scale",
+  "offset": 1131461120,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.3.self_attn.q_proj.bias",
+  "offset": 1131723264,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.3.self_attn.q_proj.weight",
+  "offset": 1131727360,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.3.self_attn.q_proj.weight.scale",
+  "offset": 1133824512,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.3.self_attn.v_proj.bias",
+  "offset": 1134086656,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.3.self_attn.v_proj.weight",
+  "offset": 1134087168,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.3.self_attn.v_proj.weight.scale",
+  "offset": 1134349312,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.4.input_layernorm.weight",
+  "offset": 1134382080,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.4.mlp.down_proj.weight",
+  "offset": 1134386176,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.4.mlp.down_proj.weight.scale",
+  "offset": 1145658368,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.4.mlp.gate_proj.weight",
+  "offset": 1147067392,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.4.mlp.gate_proj.weight.scale",
+  "offset": 1158339584,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.4.mlp.up_proj.weight",
+  "offset": 1159748608,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.4.mlp.up_proj.weight.scale",
+  "offset": 1171020800,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.4.post_attention_layernorm.weight",
+  "offset": 1172429824,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.4.self_attn.k_proj.bias",
+  "offset": 1172433920,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.4.self_attn.k_proj.weight",
+  "offset": 1172434432,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.4.self_attn.k_proj.weight.scale",
+  "offset": 1172696576,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.4.self_attn.o_proj.weight",
+  "offset": 1172729344,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.4.self_attn.o_proj.weight.scale",
+  "offset": 1174826496,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.4.self_attn.q_proj.bias",
+  "offset": 1175088640,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.4.self_attn.q_proj.weight",
+  "offset": 1175092736,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.4.self_attn.q_proj.weight.scale",
+  "offset": 1177189888,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.4.self_attn.v_proj.bias",
+  "offset": 1177452032,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.4.self_attn.v_proj.weight",
+  "offset": 1177452544,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.4.self_attn.v_proj.weight.scale",
+  "offset": 1177714688,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.5.input_layernorm.weight",
+  "offset": 1177747456,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.5.mlp.down_proj.weight",
+  "offset": 1177751552,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.5.mlp.down_proj.weight.scale",
+  "offset": 1189023744,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.5.mlp.gate_proj.weight",
+  "offset": 1190432768,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.5.mlp.gate_proj.weight.scale",
+  "offset": 1201704960,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.5.mlp.up_proj.weight",
+  "offset": 1203113984,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.5.mlp.up_proj.weight.scale",
+  "offset": 1214386176,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.5.post_attention_layernorm.weight",
+  "offset": 1215795200,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.5.self_attn.k_proj.bias",
+  "offset": 1215799296,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.5.self_attn.k_proj.weight",
+  "offset": 1215799808,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.5.self_attn.k_proj.weight.scale",
+  "offset": 1216061952,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.5.self_attn.o_proj.weight",
+  "offset": 1216094720,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.5.self_attn.o_proj.weight.scale",
+  "offset": 1218191872,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.5.self_attn.q_proj.bias",
+  "offset": 1218454016,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.5.self_attn.q_proj.weight",
+  "offset": 1218458112,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.5.self_attn.q_proj.weight.scale",
+  "offset": 1220555264,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.5.self_attn.v_proj.bias",
+  "offset": 1220817408,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.5.self_attn.v_proj.weight",
+  "offset": 1220817920,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.5.self_attn.v_proj.weight.scale",
+  "offset": 1221080064,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.6.input_layernorm.weight",
+  "offset": 1221112832,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.6.mlp.down_proj.weight",
+  "offset": 1221116928,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.6.mlp.down_proj.weight.scale",
+  "offset": 1232389120,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.6.mlp.gate_proj.weight",
+  "offset": 1233798144,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.6.mlp.gate_proj.weight.scale",
+  "offset": 1245070336,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.6.mlp.up_proj.weight",
+  "offset": 1246479360,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.6.mlp.up_proj.weight.scale",
+  "offset": 1257751552,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.6.post_attention_layernorm.weight",
+  "offset": 1259160576,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.6.self_attn.k_proj.bias",
+  "offset": 1259164672,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.6.self_attn.k_proj.weight",
+  "offset": 1259165184,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.6.self_attn.k_proj.weight.scale",
+  "offset": 1259427328,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.6.self_attn.o_proj.weight",
+  "offset": 1259460096,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.6.self_attn.o_proj.weight.scale",
+  "offset": 1261557248,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.6.self_attn.q_proj.bias",
+  "offset": 1261819392,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.6.self_attn.q_proj.weight",
+  "offset": 1261823488,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.6.self_attn.q_proj.weight.scale",
+  "offset": 1263920640,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.6.self_attn.v_proj.bias",
+  "offset": 1264182784,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.6.self_attn.v_proj.weight",
+  "offset": 1264183296,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.6.self_attn.v_proj.weight.scale",
+  "offset": 1264445440,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.7.input_layernorm.weight",
+  "offset": 1264478208,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.7.mlp.down_proj.weight",
+  "offset": 1264482304,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.7.mlp.down_proj.weight.scale",
+  "offset": 1275754496,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.7.mlp.gate_proj.weight",
+  "offset": 1277163520,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.7.mlp.gate_proj.weight.scale",
+  "offset": 1288435712,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.7.mlp.up_proj.weight",
+  "offset": 1289844736,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.7.mlp.up_proj.weight.scale",
+  "offset": 1301116928,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.7.post_attention_layernorm.weight",
+  "offset": 1302525952,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.7.self_attn.k_proj.bias",
+  "offset": 1302530048,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.7.self_attn.k_proj.weight",
+  "offset": 1302530560,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.7.self_attn.k_proj.weight.scale",
+  "offset": 1302792704,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.7.self_attn.o_proj.weight",
+  "offset": 1302825472,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.7.self_attn.o_proj.weight.scale",
+  "offset": 1304922624,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.7.self_attn.q_proj.bias",
+  "offset": 1305184768,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.7.self_attn.q_proj.weight",
+  "offset": 1305188864,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.7.self_attn.q_proj.weight.scale",
+  "offset": 1307286016,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.7.self_attn.v_proj.bias",
+  "offset": 1307548160,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.7.self_attn.v_proj.weight",
+  "offset": 1307548672,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.7.self_attn.v_proj.weight.scale",
+  "offset": 1307810816,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.8.input_layernorm.weight",
+  "offset": 1307843584,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.8.mlp.down_proj.weight",
+  "offset": 1307847680,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.8.mlp.down_proj.weight.scale",
+  "offset": 1319119872,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.8.mlp.gate_proj.weight",
+  "offset": 1320528896,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.8.mlp.gate_proj.weight.scale",
+  "offset": 1331801088,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.8.mlp.up_proj.weight",
+  "offset": 1333210112,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.8.mlp.up_proj.weight.scale",
+  "offset": 1344482304,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.8.post_attention_layernorm.weight",
+  "offset": 1345891328,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.8.self_attn.k_proj.bias",
+  "offset": 1345895424,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.8.self_attn.k_proj.weight",
+  "offset": 1345895936,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.8.self_attn.k_proj.weight.scale",
+  "offset": 1346158080,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.8.self_attn.o_proj.weight",
+  "offset": 1346190848,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.8.self_attn.o_proj.weight.scale",
+  "offset": 1348288000,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.8.self_attn.q_proj.bias",
+  "offset": 1348550144,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.8.self_attn.q_proj.weight",
+  "offset": 1348554240,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.8.self_attn.q_proj.weight.scale",
+  "offset": 1350651392,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.8.self_attn.v_proj.bias",
+  "offset": 1350913536,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.8.self_attn.v_proj.weight",
+  "offset": 1350914048,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.8.self_attn.v_proj.weight.scale",
+  "offset": 1351176192,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.9.input_layernorm.weight",
+  "offset": 1351208960,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.9.mlp.down_proj.weight",
+  "offset": 1351213056,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.9.mlp.down_proj.weight.scale",
+  "offset": 1362485248,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.9.mlp.gate_proj.weight",
+  "offset": 1363894272,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.9.mlp.gate_proj.weight.scale",
+  "offset": 1375166464,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.9.mlp.up_proj.weight",
+  "offset": 1376575488,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.9.mlp.up_proj.weight.scale",
+  "offset": 1387847680,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.9.post_attention_layernorm.weight",
+  "offset": 1389256704,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.9.self_attn.k_proj.bias",
+  "offset": 1389260800,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.9.self_attn.k_proj.weight",
+  "offset": 1389261312,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.9.self_attn.k_proj.weight.scale",
+  "offset": 1389523456,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.9.self_attn.o_proj.weight",
+  "offset": 1389556224,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.9.self_attn.o_proj.weight.scale",
+  "offset": 1391653376,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.9.self_attn.q_proj.bias",
+  "offset": 1391915520,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.9.self_attn.q_proj.weight",
+  "offset": 1391919616,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.9.self_attn.q_proj.weight.scale",
+  "offset": 1394016768,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.9.self_attn.v_proj.bias",
+  "offset": 1394278912,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.9.self_attn.v_proj.weight",
+  "offset": 1394279424,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.9.self_attn.v_proj.weight.scale",
+  "offset": 1394541568,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.28.input_layernorm.weight",
+  "offset": 1394574336,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.28.mlp.down_proj.weight",
+  "offset": 1394578432,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.28.mlp.down_proj.weight.scale",
+  "offset": 1405850624,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.28.mlp.gate_proj.weight",
+  "offset": 1407259648,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.28.mlp.gate_proj.weight.scale",
+  "offset": 1418531840,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.28.mlp.up_proj.weight",
+  "offset": 1419940864,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.28.mlp.up_proj.weight.scale",
+  "offset": 1431213056,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.28.post_attention_layernorm.weight",
+  "offset": 1432622080,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.29.input_layernorm.weight",
+  "offset": 1432626176,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.29.mlp.down_proj.weight",
+  "offset": 1432630272,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.29.mlp.down_proj.weight.scale",
+  "offset": 1443902464,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.29.mlp.gate_proj.weight",
+  "offset": 1445311488,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.29.mlp.gate_proj.weight.scale",
+  "offset": 1456583680,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.29.mlp.up_proj.weight",
+  "offset": 1457992704,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.29.mlp.up_proj.weight.scale",
+  "offset": 1469264896,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.29.post_attention_layernorm.weight",
+  "offset": 1470673920,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.29.self_attn.k_proj.bias",
+  "offset": 1470678016,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.29.self_attn.k_proj.weight",
+  "offset": 1470678528,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.29.self_attn.k_proj.weight.scale",
+  "offset": 1470940672,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.29.self_attn.o_proj.weight",
+  "offset": 1470973440,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.29.self_attn.o_proj.weight.scale",
+  "offset": 1473070592,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.29.self_attn.q_proj.bias",
+  "offset": 1473332736,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.29.self_attn.q_proj.weight",
+  "offset": 1473336832,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.29.self_attn.q_proj.weight.scale",
+  "offset": 1475433984,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.29.self_attn.v_proj.bias",
+  "offset": 1475696128,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.29.self_attn.v_proj.weight",
+  "offset": 1475696640,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.29.self_attn.v_proj.weight.scale",
+  "offset": 1475958784,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.30.input_layernorm.weight",
+  "offset": 1475991552,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.30.mlp.down_proj.weight",
+  "offset": 1475995648,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.30.mlp.down_proj.weight.scale",
+  "offset": 1487267840,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.30.mlp.gate_proj.weight",
+  "offset": 1488676864,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.30.mlp.gate_proj.weight.scale",
+  "offset": 1499949056,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.30.mlp.up_proj.weight",
+  "offset": 1501358080,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.30.mlp.up_proj.weight.scale",
+  "offset": 1512630272,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.30.post_attention_layernorm.weight",
+  "offset": 1514039296,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.30.self_attn.k_proj.bias",
+  "offset": 1514043392,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.30.self_attn.k_proj.weight",
+  "offset": 1514043904,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.30.self_attn.k_proj.weight.scale",
+  "offset": 1514306048,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.30.self_attn.o_proj.weight",
+  "offset": 1514338816,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.30.self_attn.o_proj.weight.scale",
+  "offset": 1516435968,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.30.self_attn.q_proj.bias",
+  "offset": 1516698112,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.30.self_attn.q_proj.weight",
+  "offset": 1516702208,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.30.self_attn.q_proj.weight.scale",
+  "offset": 1518799360,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.30.self_attn.v_proj.bias",
+  "offset": 1519061504,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.30.self_attn.v_proj.weight",
+  "offset": 1519062016,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.30.self_attn.v_proj.weight.scale",
+  "offset": 1519324160,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.31.input_layernorm.weight",
+  "offset": 1519356928,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.31.mlp.down_proj.weight",
+  "offset": 1519361024,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.31.mlp.down_proj.weight.scale",
+  "offset": 1530633216,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.31.mlp.gate_proj.weight",
+  "offset": 1532042240,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.31.mlp.gate_proj.weight.scale",
+  "offset": 1543314432,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.31.mlp.up_proj.weight",
+  "offset": 1544723456,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.31.mlp.up_proj.weight.scale",
+  "offset": 1555995648,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.31.post_attention_layernorm.weight",
+  "offset": 1557404672,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.31.self_attn.k_proj.bias",
+  "offset": 1557408768,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.31.self_attn.k_proj.weight",
+  "offset": 1557409280,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.31.self_attn.k_proj.weight.scale",
+  "offset": 1557671424,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.31.self_attn.o_proj.weight",
+  "offset": 1557704192,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.31.self_attn.o_proj.weight.scale",
+  "offset": 1559801344,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.31.self_attn.q_proj.bias",
+  "offset": 1560063488,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.31.self_attn.q_proj.weight",
+  "offset": 1560067584,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.31.self_attn.q_proj.weight.scale",
+  "offset": 1562164736,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.31.self_attn.v_proj.bias",
+  "offset": 1562426880,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.31.self_attn.v_proj.weight",
+  "offset": 1562427392,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.31.self_attn.v_proj.weight.scale",
+  "offset": 1562689536,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.32.input_layernorm.weight",
+  "offset": 1562722304,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.32.mlp.down_proj.weight",
+  "offset": 1562726400,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.32.mlp.down_proj.weight.scale",
+  "offset": 1573998592,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.32.mlp.gate_proj.weight",
+  "offset": 1575407616,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.32.mlp.gate_proj.weight.scale",
+  "offset": 1586679808,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.32.mlp.up_proj.weight",
+  "offset": 1588088832,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.32.mlp.up_proj.weight.scale",
+  "offset": 1599361024,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.32.post_attention_layernorm.weight",
+  "offset": 1600770048,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.32.self_attn.k_proj.bias",
+  "offset": 1600774144,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.32.self_attn.k_proj.weight",
+  "offset": 1600774656,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.32.self_attn.k_proj.weight.scale",
+  "offset": 1601036800,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.32.self_attn.o_proj.weight",
+  "offset": 1601069568,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.32.self_attn.o_proj.weight.scale",
+  "offset": 1603166720,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.32.self_attn.q_proj.bias",
+  "offset": 1603428864,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.32.self_attn.q_proj.weight",
+  "offset": 1603432960,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.32.self_attn.q_proj.weight.scale",
+  "offset": 1605530112,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.32.self_attn.v_proj.bias",
+  "offset": 1605792256,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.32.self_attn.v_proj.weight",
+  "offset": 1605792768,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.32.self_attn.v_proj.weight.scale",
+  "offset": 1606054912,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.33.input_layernorm.weight",
+  "offset": 1606087680,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.33.mlp.down_proj.weight",
+  "offset": 1606091776,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.33.mlp.down_proj.weight.scale",
+  "offset": 1617363968,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.33.mlp.gate_proj.weight",
+  "offset": 1618772992,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.33.mlp.gate_proj.weight.scale",
+  "offset": 1630045184,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.33.mlp.up_proj.weight",
+  "offset": 1631454208,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.33.mlp.up_proj.weight.scale",
+  "offset": 1642726400,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.33.post_attention_layernorm.weight",
+  "offset": 1644135424,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.33.self_attn.k_proj.bias",
+  "offset": 1644139520,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.33.self_attn.k_proj.weight",
+  "offset": 1644140032,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.33.self_attn.k_proj.weight.scale",
+  "offset": 1644402176,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.33.self_attn.o_proj.weight",
+  "offset": 1644434944,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.33.self_attn.o_proj.weight.scale",
+  "offset": 1646532096,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.33.self_attn.q_proj.bias",
+  "offset": 1646794240,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.33.self_attn.q_proj.weight",
+  "offset": 1646798336,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.33.self_attn.q_proj.weight.scale",
+  "offset": 1648895488,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.33.self_attn.v_proj.bias",
+  "offset": 1649157632,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.33.self_attn.v_proj.weight",
+  "offset": 1649158144,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.33.self_attn.v_proj.weight.scale",
+  "offset": 1649420288,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.34.input_layernorm.weight",
+  "offset": 1649453056,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.34.mlp.down_proj.weight",
+  "offset": 1649457152,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.34.mlp.down_proj.weight.scale",
+  "offset": 1660729344,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.34.mlp.gate_proj.weight",
+  "offset": 1662138368,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.34.mlp.gate_proj.weight.scale",
+  "offset": 1673410560,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.34.mlp.up_proj.weight",
+  "offset": 1674819584,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.34.mlp.up_proj.weight.scale",
+  "offset": 1686091776,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.34.post_attention_layernorm.weight",
+  "offset": 1687500800,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.34.self_attn.k_proj.bias",
+  "offset": 1687504896,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.34.self_attn.k_proj.weight",
+  "offset": 1687505408,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.34.self_attn.k_proj.weight.scale",
+  "offset": 1687767552,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.34.self_attn.o_proj.weight",
+  "offset": 1687800320,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.34.self_attn.o_proj.weight.scale",
+  "offset": 1689897472,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.34.self_attn.q_proj.bias",
+  "offset": 1690159616,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.34.self_attn.q_proj.weight",
+  "offset": 1690163712,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.34.self_attn.q_proj.weight.scale",
+  "offset": 1692260864,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.34.self_attn.v_proj.bias",
+  "offset": 1692523008,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.34.self_attn.v_proj.weight",
+  "offset": 1692523520,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.34.self_attn.v_proj.weight.scale",
+  "offset": 1692785664,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.35.input_layernorm.weight",
+  "offset": 1692818432,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.35.mlp.down_proj.weight",
+  "offset": 1692822528,
+  "nbytes": 11272192,
+  "shape": [
+   2048,
+   11008
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.35.mlp.down_proj.weight.scale",
+  "offset": 1704094720,
+  "nbytes": 1409024,
+  "shape": [
+   2048,
+   172
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.35.mlp.gate_proj.weight",
+  "offset": 1705503744,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.35.mlp.gate_proj.weight.scale",
+  "offset": 1716775936,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.35.mlp.up_proj.weight",
+  "offset": 1718184960,
+  "nbytes": 11272192,
+  "shape": [
+   11008,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.35.mlp.up_proj.weight.scale",
+  "offset": 1729457152,
+  "nbytes": 1409024,
+  "shape": [
+   11008,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.35.post_attention_layernorm.weight",
+  "offset": 1730866176,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.35.self_attn.k_proj.bias",
+  "offset": 1730870272,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.35.self_attn.k_proj.weight",
+  "offset": 1730870784,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.35.self_attn.k_proj.weight.scale",
+  "offset": 1731132928,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.35.self_attn.o_proj.weight",
+  "offset": 1731165696,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.35.self_attn.o_proj.weight.scale",
+  "offset": 1733262848,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.35.self_attn.q_proj.bias",
+  "offset": 1733524992,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.35.self_attn.q_proj.weight",
+  "offset": 1733529088,
+  "nbytes": 2097152,
+  "shape": [
+   2048,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.35.self_attn.q_proj.weight.scale",
+  "offset": 1735626240,
+  "nbytes": 262144,
+  "shape": [
+   2048,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.layers.35.self_attn.v_proj.bias",
+  "offset": 1735888384,
+  "nbytes": 512,
+  "shape": [
+   256
+  ],
+  "dtype": "float16"
+ },
+ {
+  "name": "model.layers.35.self_attn.v_proj.weight",
+  "offset": 1735888896,
+  "nbytes": 262144,
+  "shape": [
+   256,
+   2048
+  ],
+  "dtype": "int4"
+ },
+ {
+  "name": "model.layers.35.self_attn.v_proj.weight.scale",
+  "offset": 1736151040,
+  "nbytes": 32768,
+  "shape": [
+   256,
+   32
+  ],
+  "dtype": "float32"
+ },
+ {
+  "name": "model.norm.weight",
+  "offset": 1736183808,
+  "nbytes": 4096,
+  "shape": [
+   2048
+  ],
+  "dtype": "float16"
+ }
+]

@@ -1,0 +1,6 @@
+attempt0: tsc=FAIL err=1 behave=ERROR api[]=True meth=4 gen=504 chars=2025
+attempt1: tsc=FAIL err=1 behave=ERROR api[]=True meth=4 gen=670 chars=2577
+attempt2: tsc=FAIL err=1 behave=ERROR api[]=True meth=4 gen=582 chars=2219
+
+BEST=attempt1 tsc=FAIL behave=ERROR useful=False
+TEST ERROR | Node.js v26.10.0

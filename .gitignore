@@ -1,0 +1,15 @@
+# Веса и кэши — НЕ в git (гигабайты)
+models/*.bin
+models/hf/
+models/*.log
+bin/
+scratch/
+*.dump
+.cache/
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store

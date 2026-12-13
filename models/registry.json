@@ -1,0 +1,32 @@
+{
+  "default": "qwen1.5b-int8",
+  "models": {
+    "qwen1.5b-int8": {
+      "label": "Qwen2.5-Coder-1.5B · int8 (быстрый)",
+      "manifest": "manifest_int8.json",
+      "bin": "model_int8.bin"
+    },
+    "qwen1.5b-int4": {
+      "label": "Qwen2.5-Coder-1.5B · int4 (компактный)",
+      "manifest": "manifest_int4.json",
+      "bin": "model_int4.bin"
+    },
+    "qwen1.5b-fp16": {
+      "label": "Qwen2.5-Coder-1.5B · fp16 (точнее)",
+      "manifest": "manifest.json",
+      "bin": "model_fp16.bin"
+    },
+    "qwen3b-int4": {
+      "label": "Qwen2.5-Coder-3B · int4 (1.7 ГБ)",
+      "manifest": "manifest_int4_3b.json",
+      "bin": "model_int4_3b.bin",
+      "config": "config_3b.json"
+    },
+    "qwen3b-int8": {
+      "label": "Qwen2.5-Coder-3B · int8 (3.1 ГБ)",
+      "manifest": "manifest_int8_3b.json",
+      "bin": "model_int8_3b.bin",
+      "config": "config_3b.json"
+    }
+  }
+}

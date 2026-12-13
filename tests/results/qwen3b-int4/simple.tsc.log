@@ -1,0 +1,2 @@
+tests/results/qwen3b-int4/simple.ts(89,36): error TS1434: Unexpected keyword or identifier.
+tests/results/qwen3b-int4/simple.ts(98,1): error TS1005: '}' expected.

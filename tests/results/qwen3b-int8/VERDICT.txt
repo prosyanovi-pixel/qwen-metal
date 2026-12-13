@@ -1,0 +1,5 @@
+attempt0: tsc=OK err=0 behave=PASS api[]=True meth=5 gen=754 chars=2937
+attempt1: tsc=OK err=0 behave=PASS api[]=True meth=5 gen=721 chars=2773
+
+BEST=attempt0 tsc=OK behave=PASS useful=True
+TEST PASS | inorder=[2,3,4,5,6,7,8] delete4=[2,3,5,6,7,8] height=3 search4=true search9=false
