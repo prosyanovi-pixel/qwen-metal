@@ -33,6 +33,17 @@ CLI `qc` и OpenAI‑совместимый HTTP‑сервер. Без обла
 (опционально) скачивает модель из HF, экспортирует в `models/` и добавляет запись в
 `models/registry.json`. Веса в git не входят — они генерируются из HF safetensors.
 
+## Makefile
+```bash
+make help
+make install                 # install.sh (venv+deps+build+ссыллка qc)
+make build                   # только сборка bin/engine
+make serve MODEL=qwen3b-int8 CTX=4096 HOST=0.0.0.0 API_KEY=<token>
+make qc MODEL=qwen1.5b-int4 ARGS='"напиши reverseString"'
+make export MODEL_ID=Qwen/Qwen2.5-Coder-3B-Instruct QUANT=int8 CFG=config_3b.json TAG=int8_3b
+make test                    # sanity движка (ARGMAX 358)
+```
+
 ## Быстрый старт
 ```bash
 ./build.sh                                   # собрать bin/engine (clang++, Metal)
@@ -54,7 +65,9 @@ qwen-coder/
 ├── docs/                ARCHITECTURE.md, OPENAI_SERVER.md, BENCHMARKS.md, DEPLOY.md, TITAN_CRM.md
 ├── examples/            launchd plist, Caddyfile
 ├── qc                   лаунчер CLI
-├── build.sh
+├── build.sh             сборка движка
+├── install.sh           установка (venv, deps, build, модель)
+├── Makefile             make install/build/serve/export/test
 └── requirements.txt
 ```
 
