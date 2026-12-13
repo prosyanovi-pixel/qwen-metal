@@ -34,6 +34,7 @@ UI_HTML = r'''<!doctype html>
   button,select,input,textarea{font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:7px 9px;}
   button{cursor:pointer;background:var(--panel);}
   button.primary{background:var(--user);border-color:var(--user);color:#fff;}
+  #send{height:48px;padding:0 16px;white-space:nowrap;}
   button:disabled{opacity:.5;cursor:default;}
   /* sidebar */
   #sidebar{width:260px;flex:0 0 260px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;}
@@ -71,7 +72,7 @@ UI_HTML = r'''<!doctype html>
   .chip{background:var(--chip);border-radius:999px;padding:3px 10px;font-size:13px;}
   .chip a{color:var(--muted);text-decoration:none;margin-left:6px;}
   footer{display:flex;gap:8px;align-items:flex-end;padding:10px 16px 14px;}
-  #input{flex:1;resize:none;height:48px;max-height:200px;}
+  #input{flex:1;resize:none;height:48px;max-height:200px;padding:12px 12px;line-height:1.4;}
   #wrapfooter{max-width:860px;margin:0 auto;width:100%;}
   #status{color:var(--muted);font-size:12px;padding:0 16px 8px;max-width:860px;margin:0 auto;}
   /* modal */
