@@ -51,7 +51,7 @@ qwen-coder/
 ├── tools/               qc, openai_server, экспорт, REPL, эталон, пути
 ├── models/              registry.json, config_*.json, manifest*.json (веса .bin — не в git)
 ├── tests/               verify_model.py, results/
-├── docs/                ARCHITECTURE.md, OPENAI_SERVER.md, BENCHMARKS.md
+├── docs/                ARCHITECTURE.md, OPENAI_SERVER.md, BENCHMARKS.md, DEPLOY.md
 ├── qc                   лаунчер CLI
 ├── build.sh
 └── requirements.txt
