@@ -45,6 +45,8 @@ Stream (SSE): чанки `chat.completion.chunk` с `delta.content`, финал�
   извлечение на сервере (`POST /api/extract`, `pypdf`/zip); загрузка ≤20 МБ; в контекст
   идёт бюджет `ctx×2` символов, лишнее обрезается; сканы PDF без текстового слоя → нужен OCR;
 - стриминг, подсветка кода/`markdown`, тема **auto/light/dark**;
+- **индикатор контекста** под полем ввода: `N / ctx` токенов; если история обрезается —
+  пометка, при нехватке места под ответ — предупреждение;
 - **ключа на главной нет**. API‑ключ — в «Настройках»: генерация/копирование/отключение,
   хранится в `models/server.json` (0600, не в git). Ключ нужен **внешним** клиентам (CRM/curl).
 В браузере ключ не нужен: same-origin (`Sec-Fetch-Site`/`Origin`) авторизуется автоматически.
@@ -53,6 +55,8 @@ Stream (SSE): чанки `chat.completion.chunk` с `delta.content`, финал�
 - `GET /api/settings` (same-origin) → `{"auth": bool, "api_key": "..."}`.
 - `POST /api/extract?name=<file>` (same-origin) — извлечение текста из PDF/DOCX/TXT/MD
   (тело — байты файла, `application/octet-stream`); возвращает `{"name","text","chars"}`.
+- `POST /api/tokenize` (same-origin), body `{"messages":[...]}` → `{"raw","effective","ctx","limit"}`
+  (`raw` — полный размер, `effective` — сколько реально уйдёт после обрезки).
 - `POST /api/settings/key` (same-origin), body `{"action":"generate"}` → новый ключ и сохранение;
   `{"action":"set","key":"..."}` — задать свой (≥8 симв.); `{"action":"clear"}` — отключить ключ.
 - Приоритет при старте: `--api-key`/`QC_API_KEY` (сохраняется в `models/server.json`) →

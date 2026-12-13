@@ -103,6 +103,7 @@ UI_HTML = r'''<!doctype html>
   <div id="filesbar"></div>
   <div id="wrapfooter">
     <div id="status"></div>
+    <div id="ctxinfo" class="muted" style="padding:0 0 6px"></div>
     <footer>
       <button id="attach" class="iconbtn" title="Прикрепить файл"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.5l-7.8 7.8a5.5 5.5 0 1 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 1 1-2.6-2.6l7.8-7.8"/></svg></button>
       <input id="file" type="file" multiple style="display:none">
@@ -200,10 +201,10 @@ UI_HTML = r'''<!doctype html>
     var c=cur(); var box=$('loginner'); box.innerHTML='';
     if(!c || !c.messages.length){ box.innerHTML=welcomeHtml();
       Array.prototype.forEach.call(box.querySelectorAll('.sugg button'), function(b){ b.onclick=function(){ $('input').value=b.getAttribute('data-q'); $('input').focus(); }; });
-      return;
+      updateCtx(); return;
     }
     c.messages.forEach(function(m){ appendBubble(m.role, m.role==='assistant'?md(m.content):(m.display||m.content)); });
-    $('log').scrollTop=$('log').scrollHeight;
+    $('log').scrollTop=$('log').scrollHeight; updateCtx();
   }
   function appendBubble(role, htmlOrText, isHtml){
     var d=document.createElement('div'); d.className='msg '+role;
@@ -233,6 +234,21 @@ UI_HTML = r'''<!doctype html>
       .catch(function(e){ $('status').textContent='Модели: '+e.message; });
   }
   function setStatus(t){ $('status').textContent=t||''; }
+  function updateCtx(){
+    var c=cur(); var box=$('ctxinfo'); if(!box) return;
+    if(!c || !c.messages.length){ box.textContent='контекст: 0 / '+ctxTokens+' токенов'; box.style.color=''; return; }
+    fetch('/api/tokenize',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:c.messages.map(function(m){return {role:m.role,content:m.content};})})})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        var used=j.effective||0, ctx=j.ctx||ctxTokens, maxn=512;
+        var pct=Math.round(used*100/Math.max(1,ctx));
+        var s='контекст: '+used+' / '+ctx+' токенов ('+pct+'%)';
+        if((j.raw||0)>used){ s+=' — история обрезается'; }
+        if(used+maxn>ctx){ s+=' · мало места под ответ'; }
+        box.textContent=s;
+        box.style.color = (used+maxn>ctx) ? '#ef4444' : (pct>80 ? '#f59e0b' : '');
+      }).catch(function(){});
+  }
   function setSending(on){
     var btn=$('send');
     btn.textContent = on ? 'Стоп' : 'Отправить';
@@ -256,6 +272,7 @@ UI_HTML = r'''<!doctype html>
     pending=[]; renderFiles(); saveChats(); renderChatList();
     if(c.messages.length===1) renderMessages(); else { appendBubble('user', display); }
     $('log').scrollTop=$('log').scrollHeight;
+    updateCtx();
     var bubble=appendBubble('assistant','',false); var acc='';
     $('log').scrollTop=$('log').scrollHeight;
     var model=$('model').value;
@@ -293,7 +310,7 @@ UI_HTML = r'''<!doctype html>
       .then(function(){
         bubble.innerHTML = md(acc);
         c.messages.push({role:'assistant',content:acc});
-        c.updatedAt=Date.now(); saveChats(); setStatus('');
+        c.updatedAt=Date.now(); saveChats(); setStatus(''); updateCtx();
       })
       .catch(function(e){
         if(e && (e.name==='AbortError')){ bubble.textContent=acc+'\n[остановлено]'; if(acc){ c.messages.push({role:'assistant',content:acc}); saveChats(); } setStatus('остановлено'); }
@@ -305,7 +322,7 @@ UI_HTML = r'''<!doctype html>
     loadChats();
     if(!chats.length){ newChat(); } else { currentId=chats[0].id; renderChatList(); renderMessages(); }
     applyTheme();
-    fetch('/health').then(function(r){ return r.json(); }).then(function(h){ if(h && h.ctx) ctxTokens=h.ctx; }).catch(function(){});
+    fetch('/health').then(function(r){ return r.json(); }).then(function(h){ if(h && h.ctx){ ctxTokens=h.ctx; updateCtx(); } }).catch(function(){});
     $('model').addEventListener('change', function(){ localStorage.setItem(LS_MODEL,$('model').value); });
     $('themesel').addEventListener('change', function(){ themeMode=$('themesel').value; localStorage.setItem(LS_THEME,themeMode); applyTheme(); });
     $('newchat').onclick=newChat;
@@ -736,6 +753,27 @@ class Handler(BaseHTTPRequestHandler):
                 self._send_json(422, {"error": {"message": "Не удалось извлечь текст (возможно, скан/изображение — нужен OCR)"}})
                 return
             self._send_json(200, {"name": name, "text": text, "chars": len(text)})
+            return
+        if path == "/api/tokenize":
+            if not self._same_origin():
+                self._send_json(403, {"error": {"message": "forbidden"}})
+                return
+            try:
+                n = int(self.headers.get("Content-Length", "0"))
+                req = json.loads(self.rfile.read(n) or b"{}")
+            except Exception as e:
+                self._send_json(400, {"error": {"message": f"bad json: {e}"}})
+                return
+            msgs = req.get("messages") or []
+            try:
+                raw = len(repl.tok.apply_chat_template(sanitize(msgs), add_generation_prompt=True, tokenize=True))
+            except Exception:
+                raw = 0
+            try:
+                eff = len(self.backend.tokenize(msgs))
+            except Exception:
+                eff = 0
+            self._send_json(200, {"raw": raw, "effective": eff, "ctx": CTX, "limit": CTX - 8})
             return
         if not self._authorized():
             self._send_json(401, {"error": {"message": "unauthorized"}})
